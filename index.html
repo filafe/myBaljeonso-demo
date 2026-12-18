@@ -20,9 +20,9 @@ button[aria-pressed=true]:not(#theme){background:var(--selection);color:var(--br
  --purple:#6941a5;--purpleBg:#f0ebfb;--green:#13733a;--greenBg:#e4f5e9
 }
 :root[data-theme=dark]{
- color-scheme:dark;--ink:#e4e4e4;--muted:#b0b0b0;--line:#3c3c3c;--brand:#75beff;--accent:#0078d4;
- --canvas:#181818;--surface:#1f1f1f;--raised:#2b2b2b;--hover:#343434;--selection:#163957;--control:#505050;
- --purple:#c9a8ff;--purpleBg:#382d4c;--green:#73d89a;--greenBg:#173b29
+ color-scheme:dark;--ink:#edf5fc;--muted:#afc6dc;--line:#354f68;--brand:#87caff;--accent:#096cb6;
+ --canvas:#0c1927;--surface:#162a3e;--raised:#203b52;--hover:#294762;--selection:#1b4267;--control:#56728c;
+ --purple:#d2baff;--purpleBg:#37365b;--green:#79e5a9;--greenBg:#164537
 }
 body{margin:0;padding:0;max-width:none;font:14px/1.5 "Malgun Gothic",sans-serif;color:var(--ink);background:var(--canvas);font-variant-numeric:tabular-nums}
 select,input,textarea{background:var(--surface);color:var(--ink);border:1px solid var(--control)}
@@ -121,8 +121,14 @@ dialog .spread{margin-bottom:14px}
 #theme .sun,#theme[aria-pressed=true] .moon{display:none}
 #theme[aria-pressed=true] .sun{display:block;color:#ffd581}
 @media(max-width:1250px){#theme span{display:none}#theme{padding:6px}}
-[data-theme=dark] .s1{--tone:#ffcc66;--pale:#483618}
-[data-theme=dark] .s2{--tone:#ff8c85;--pale:#492425}
+[data-theme=dark] .PPVT{color:#66eadb;background:#124342}
+[data-theme=dark] .s1{--tone:#ffd17b;--pale:#493a25}
+[data-theme=dark] .s3{--tone:#c9dbee;--pale:#31465c}
+[data-theme=dark] .navbtn .ico{color:#a9c9e5}
+[data-theme=dark] .navbtn.active .ico{color:var(--brand)}
+[data-theme=dark] #main input[role=switch]:checked{background:#268dd8}
+[data-theme=dark] #sapToast{background:#294762;border:1px solid var(--control)}
+[data-theme=dark] .s2{--tone:#ff9ba5;--pale:#502d40}
 #mast{gap:clamp(12px,2vw,36px);border-bottom:1px solid var(--line)}
 #mast .account{margin-left:auto;white-space:nowrap;color:var(--muted);gap:14px}
 #clock{font:600 14px/1.3 Consolas,monospace;color:var(--ink);white-space:nowrap;padding-right:14px;border-right:1px solid var(--control)}
@@ -276,11 +282,61 @@ button.plain.ref:hover{text-decoration-color:currentColor}
 #noticeWin :is(.requestReason,#lastResult){white-space:pre-wrap;overflow-wrap:anywhere}
 #noticeWin [role=alert]{color:#c43838}
 [data-theme=dark] #noticeWin [role=alert]{color:#ff8c85}
-#adminPanel select,.curveTools button{padding:5px 10px;border-radius:6px}
-#adminPanel .panel{max-height:calc(100dvh - 290px)}
+#modelOwner,#noticeForm select,.curveTools button{padding:5px 10px;border-radius:6px}
+#adminPanel .panel{max-height:calc(100dvh - 225px)}
 @media(min-width:1101px) and (max-width:1400px){
  #mast:has([data-view="4"]) .navbtn{padding:0 7px;font-size:14px}
  #mast:has([data-view="4"]) .date{display:none}
+}
+#modelWin[open]:has(#aiPanel:not([hidden])),#modelBody:has(#aiPanel:not([hidden])),#aiPanel{display:flex;flex-direction:column}
+#modelBody:has(#aiPanel:not([hidden])),#aiPanel{flex:1;min-height:0}
+#aiPanel{font-size:13px;line-height:1.6;word-break:keep-all;min-height:270px;overflow-wrap:anywhere}
+#aiPanel .aiTop{margin:0;padding:3px 5px 8px;border-bottom:1px solid var(--line)}
+.aiTop h3,.aiAgent{display:flex;align-items:center;gap:8px}
+.aiTop svg,.aiAgent{color:var(--brand)}
+#aiLog{flex:1;min-height:130px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges}
+.faultInputs{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.faultSignal{display:inline-block;border-radius:7px;background:var(--raised);padding:5px 9px;font-size:12px}
+.faultGrid>div:first-child{max-height:285px;overflow:auto}
+.faultGrid .aiGraph{margin:8px 0}
+#aiPanel [data-topic=live],#aiPanel [data-topic=combined]{background:var(--selection);border-color:var(--selection)}
+.aiTurn,.aiComposer{width:min(100%,1080px);margin:auto}
+.aiTurn{padding:16px 8px;font-size:14px}
+.aiQuestion{width:fit-content;max-width:85%;margin:0 0 14px auto;border-radius:18px 18px 4px 18px;padding:9px 16px;background:var(--selection);white-space:pre-wrap}
+.aiAgent{font-size:13px;margin-bottom:5px}
+.aiAnswer{white-space:pre-wrap;line-height:1.75}
+.aiTyping:after{content:"";display:inline-block;height:1em;width:2px;vertical-align:middle;background:var(--brand);margin-left:3px;animation:aiBlink .8s steps(2) infinite}
+@keyframes aiBlink{50%{opacity:.15}}
+.aiComposer{padding:6px 6px 0}
+#aiForm{display:flex;gap:8px;align-items:flex-end;padding:9px 10px 9px 15px;border:1px solid var(--control);border-radius:18px;background:var(--raised);box-shadow:0 2px 8px #0619290b}
+#aiForm:focus-within{border-color:var(--brand)}
+#aiQuery{flex:1;min-width:0;resize:none;border:0;background:transparent;padding:6px 0;outline:0;line-height:22px;font-family:inherit;font-size:14px;max-height:100px}
+#aiSend{width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center}
+#aiSend svg{width:19px;height:19px}
+#aiPanel .aiChips{gap:6px;margin:0 0 7px}
+.aiChips button{padding:3px 10px;font-size:12px;border-radius:16px;color:var(--brand)}
+.aiComposer small{font-size:11px}
+.aiCase[aria-pressed=true] b{color:var(--brand)}
+.aiGrid{display:grid;grid-template-columns:minmax(240px,27%) 1fr;gap:18px;margin-top:14px}
+.aiGrid h3{font-size:14px;margin:0 0 8px}
+.aiCase{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:7px}
+.aiCase[aria-pressed=true]{border-color:var(--brand)}
+.aiCase b,.aiCase small{display:block}
+.aiCase small,.aiSource,.aiTop small{font-size:12px}
+.aiDetail{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.aiGraph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:12px 0 14px;padding:0;list-style:none}
+.aiGraph li{position:relative;display:grid;align-content:center;text-align:center;gap:4px;padding:12px 4px;border:1px solid var(--tone);border-radius:9px;background:var(--pale)}
+.aiGraph li small{color:var(--tone);font-weight:600;font-size:12px}
+.aiGraph li:not(:last-child)::after{position:absolute;content:"";left:100%;top:50%;width:26px;height:2px;background:var(--muted)}
+.aiGraph li:not(:last-child)::before{position:absolute;content:"";left:calc(100% + 19px);top:calc(50% - 3px);width:6px;height:6px;transform:rotate(45deg);border:solid var(--muted);border-width:2px 2px 0 0}
+.aiSource{margin-top:11px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
+.aiSource b{color:var(--brand)}
+#modelBody .aiComposer .spread{margin:4px 0 0}.aiGrid{font-size:13px}
+@media(max-width:950px){.aiGrid{grid-template-columns:1fr}.aiCase{display:inline-block;width:32%;margin-right:1%;vertical-align:top}}
+@media(max-width:650px){
+ .aiCase{width:100%}.aiGraph{grid-template-columns:1fr;gap:18px}
+ .aiGraph li:not(:last-child)::after{left:50%;top:100%;height:18px;width:2px}
+ .aiGraph li:not(:last-child)::before{left:calc(50% - 3px);top:calc(100% + 9px);transform:rotate(135deg)}
 }
 @page{size:A4 landscape;margin:12mm}
 @media print{
@@ -543,9 +599,8 @@ function showPerformance(model){
   const box=el('charts').lastElementChild;
   const tools=document.createElement('div');
   tools.className='flex curveTools';
-  tools.innerHTML=`<button>시험 데이터</button>${isAdmin()?'':`<button class="noticeBtn">${noticeLabel(curveKey(model,key))}</button>`}`;
+  tools.innerHTML='<button>시험 데이터</button>';
   tools.firstElementChild.onclick=()=>curveTable(model,key,series);
-  if(!isAdmin())tools.lastElementChild.onclick=()=>curveNotice(model,key);
   box.prepend(tools);
   return update;
  }).filter(Boolean);
@@ -608,12 +663,17 @@ function showPerformance(model){
 #aprProgress{margin-top:6px;background:var(--raised,#eef4f8);border-radius:6px;padding:6px 10px;font-size:12px}
 #aprProgress progress{accent-color:var(--brand);width:100px;height:10px}
 #aprStats{margin-left:auto}
-#aprLegend{margin:8px 0;font-size:12px}
+#aprLegend{position:sticky;top:0;z-index:1;background:var(--surface);padding:8px 0;font-size:12px}
 #aprDay{width:clamp(100px,18vw,280px);cursor:pointer;margin:0}
 #aprResult{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .aprChart{border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
 .aprChart svg{width:100%;display:block;height:clamp(125px,20vh,225px);cursor:crosshair}
 .aprChart h3{font-size:15px}
+#aprResult{counter-reset:slot}
+.aprChart{counter-increment:slot}
+.aprChart h3::before{content:counter(slot,decimal-leading-zero);color:var(--brand);font:600 12px Consolas,monospace;margin-right:8px}
+.aprChart .aprBlank{cursor:default}
+.aprChart:has(.aprBlank){padding-bottom:58px}
 .aprChart small,.aprDetail,.aprMetrics{font-size:12px}
 .aprDetail,.aprMetrics{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .aprMetrics{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;color:var(--muted)}
@@ -638,7 +698,7 @@ function showPerformance(model){
   <button class="tool primary" id="aprRun">일괄 학습 및 예측</button>
  </div>
 </form>
-<div id="aprProgress" role="status"><progress id="aprMeter" max="4" value="0" aria-label="APR 진행률"></progress><b id="aprPhase"></b><span class="s2" id="aprError"></span><span id="aprStats"></span></div>
+<div id="aprProgress" role="status" hidden><progress id="aprMeter" max="4" value="0" aria-label="APR 진행률"></progress><b id="aprPhase"></b><span class="s2" id="aprError"></span><span id="aprStats"></span></div>
 <div id="aprLegend" hidden><b id="aprDate"></b><input id="aprDay" type="range" aria-label="공통 예측일">
  <strong>━ 실측</strong><b class="aprPrediction">┄ 예측</b><span>음영 ±2σ</span><span class="s2" style="color:var(--tone)">● 범위 이탈</span><small>일평균 · 시험 포함률은 별도 시험 기간 기준</small></div>
 <div id="aprResult"></div>
@@ -669,14 +729,21 @@ const normalFlags=new Map((`
 }]));
 const aprDates=['aprA','aprB','aprC','aprD'].map(el);
 for(const input of aprDates){input.min=iso(endDay-729);input.max=iso(endDay)}
-const aprOutputs=[{number:3,name:'유량'},{number:1,name:'전단 압력'},{number:2,name:'후단 압력'}];
+const aprTargets={pump:[1,2,3,4,5,6,7,8],motor:[1,2,3,7,8,10]};
+function aprOutputs(device){
+ const targets=aprTargets[device.type==='MTMV'?'motor':'pump'];
+ return device.metrics.filter(s=>targets.includes(s.number))
+  .map(({number,name,unit})=>({number,name,unit}));
+}
 function aprRequest(id,external,[a,b,c,d]){
   if(!external.length)throw Error('외부신호를 하나 이상 선택하세요.');
   if(![a,b,c,d].every(Number.isInteger)||a<endDay-729||d>endDay||a>b||c>d||b>=c)
     throw Error('날짜 범위를 확인하세요. 예측은 학습 종료 다음 날부터 가능합니다.');
   if(b-a+1<60)throw Error('학습구간은 최소 60일이 필요합니다.');
-  if(!models.slice(0,2).some(m=>m.id===id))throw Error('APR 미지원 설비입니다.');
-  const vertical=id===models[1].id,flag=normalFlags.get(id);
+  const device=devices.find(d=>d.id===id),flag=normalFlags.get(id);
+  const outputs=aprOutputs(device),vertical=device.type==='PPVT';
+  if(!outputs.length)throw Error('연결된 APR 예측 대상 신호가 없습니다.');
+  const phase=device.i*.37;
   function sample(date,h){
     const t=date-endDay+h/24;
     const sea=16+9*Math.cos(t*2*Math.PI/365)+Math.sin(t*.68);
@@ -685,14 +752,37 @@ function aprRequest(id,external,[a,b,c,d]){
     const avg=297+.19*(reactor-90)+1.1*Math.sin(.23*t);
     const steam=55*reactor+92*Math.sin(.45*t);
     const variables={sea,reactor,turbine,avg,steam};
-    const noise=Math.sin(t*2.7+.2)+.65*Math.cos(t*1.66);
+    const noise=Math.sin(t*2.7+.2+phase)+.65*Math.cos(t*1.66+phase);
     const drift=Math.max(0,date-endDay+10)/10;
-    const measured={
-      1:(vertical?110:125)+.4*(sea-16)+1.2*(avg-297)-.4*(reactor-90)+noise-8*drift,
-      2:(vertical?550:640)-.7*(sea-16)+.27*(turbine-900)+.02*(steam-4950)+3*noise-32*drift,
-      3:(vertical?125:170)+.04*(steam-4950)+.08*(turbine-900)+.4*(avg-297)+2*noise-18*drift
-    };
-    return {date,flag:flag.read(date,h),quality:'GOOD',x:external.map(key=>variables[key]),y:aprOutputs.map(o=>measured[o.number])};
+    // 같은 시각의 부하와 열 상태에서 연결된 계측값을 모사한다.
+    const load=reactor-90,ambient=sea-16;
+    let measured;
+    if(device.type==='MTMV'){
+      const current=60+.45*load+.12*ambient;
+      measured={
+        1:current+noise+5*drift,
+        2:current-.5+.65*noise+.3*Math.sin(t+phase),
+        3:current+.4+.55*noise-.25*Math.sin(t+phase),
+        7:40+.025*(turbine-900)+.004*(steam-4950)+.6*noise+3*drift,
+        8:1764-.35*load-.8*(avg-297)+noise-6*drift,
+        10:74+.65*load+.45*ambient+.6*noise+9*drift
+      };
+    }else{
+      const flow=(vertical?125:170)+.04*(steam-4950)+.08*(turbine-900)+.4*(avg-297)+2*noise-18*drift;
+      const inletTemp=33+.64*ambient+.35*(avg-297)+.24*noise;
+      const power=32+.13*(flow-(vertical?125:170))+.4*noise+3*drift;
+      measured={
+        1:(vertical?110:125)+.4*ambient+1.2*(avg-297)-.4*load+noise-8*drift,
+        2:(vertical?550:640)-.7*ambient+.27*(turbine-900)+.02*(steam-4950)+3*noise-32*drift,
+        3:flow,
+        4:(vertical?1760:1780)-.4*load+.8*noise-5*drift,
+        5:power,
+        6:inletTemp,
+        7:inletTemp+4+.08*load+.14*noise+2*drift,
+        8:power/.88+.2*noise
+      };
+    }
+    return {date,flag:flag.read(date,h),quality:'GOOD',x:external.map(key=>variables[key]),y:outputs.map(o=>measured[o.number])};
   }
   const split=a+Math.floor((b-a+1)*.85);
   let validCount=0;
@@ -708,7 +798,7 @@ function aprRequest(id,external,[a,b,c,d]){
   }
   const raw=days(a,split-1,true),test=days(split,b,false),prediction=days(c,d,false);
   if(!test.length||!prediction.length)throw Error('시험 또는 예측 기간에 정상 운전 표본이 없습니다.');
-  return {tag:flag.tag,raw,test,prediction,validCount,total:(b-a+d-c+2)*24};
+  return {tag:flag.tag,outputs,raw,test,prediction,validCount,total:(b-a+d-c+2)*24};
 }
 function aprEligible(p){
   return p.flag===1&&p.quality==='GOOD'&&p.y.every(Number.isFinite)&&p.x.every(Number.isFinite);
@@ -764,7 +854,7 @@ function aprFit(rows){
     }
     return v;
   }
-  // 세 출력의 입력 커널은 동일하므로 한 번 분해한 행렬을 공유한다.
+  // 모든 출력의 입력 커널은 동일하므로 한 번 분해한 행렬을 공유한다.
   const betas=sy.map(({mean,sd},j)=>solve(Float64Array.from(rows,p=>(p.y[j]-mean)/sd)));
   function predict(input){
     const z=scale(input);
@@ -778,19 +868,32 @@ function aprFit(rows){
   }
   return {predict,weights};
 }
-function aprBatch({prediction,test},model){
+function aprBatch({prediction,test,outputs},model){
  const run=rows=>rows.map(p=>model.predict(p.x).map((v,j)=>({...v,date:p.date,y:p.y[j],error:Math.abs(p.y[j]-v.expected)})));
  const check=run(test),forecast=run(prediction);
- return aprOutputs.map((output,j)=>({
+ return outputs.map((output,j)=>({
   ...output,points:forecast.map(day=>day[j]),
   mae:check.reduce((sum,day)=>sum+day[j].error,0)/check.length,
   coverage:check.filter(day=>day[j].error<=day[j].radius).length/check.length
  }));
 }
-function aprChart({points,name,number,mae,coverage},select){
- const unit=units.pump[number],chart=document.createElement('div');
+function aprSlots(outputs){
+ const order=selectedDevice.type==='MTMV'?[10,1,2,3,7,8]:[6,3,1,2,7,4,5,8];
+ return outputs.slice().sort((a,b)=>order.indexOf(a.number)-order.indexOf(b.number));
+}
+function aprChart({points,name,unit,mae,coverage},select){
+ const chart=document.createElement('div');
  chart.className='aprChart';
  el('aprResult').append(chart);
+ const title=`<h3>${name} <small>${unit}</small></h3>`;
+ if(!points){
+  chart.innerHTML=`<div class="spread">${title}<small>학습 대기</small></div>
+   <svg class="aprBlank" viewBox="0 0 470 182" role="img" aria-label="${name} 학습 전 빈 그래프">
+    <path stroke="var(--line)" stroke-dasharray="4 4" d="M56 17h386M56 62h386M56 108h386M153 17v136M249 17v136M345 17v136M442 17v136"/>
+    <path stroke="var(--control)" fill="none" d="M56 17v136h386"/>
+   </svg>`;
+  return;
+ }
  const values=points.flatMap(p=>[p.y,p.expected-p.radius,p.expected+p.radius]);
  const min=Math.min(...values),max=Math.max(...values);
  const X=i=>points.length===1?249:56+386*i/(points.length-1);
@@ -798,7 +901,7 @@ function aprChart({points,name,number,mae,coverage},select){
  const line=f=>points.map((p,i)=>X(i)+','+Y(f(p)));
  const band=line(p=>p.expected+p.radius).concat(line(p=>p.expected-p.radius).reverse());
  const outside=p=>p.error>p.radius;
- chart.innerHTML=`<div class="spread"><h3>${name} <small>${unit}</small></h3>
+ chart.innerHTML=`<div class="spread">${title}
  <small>이탈 <b>${points.filter(outside).length} / ${points.length}일</b></small></div>
  <svg viewBox="0 0 470 182" role="img" aria-label="${name} 실측·예측과 ±2σ" fill="currentColor" font-size="12">
  ${Array.from({length:4},(_,i)=>`<path stroke="var(--line)" d="M56 ${153-i*136/3}h386"/><text x="50" y="${157-i*136/3}" text-anchor="end">${(min+i*(max-min)/3).toFixed(1)}</text>`).join('')}
@@ -830,7 +933,8 @@ function aprChart({points,name,number,mae,coverage},select){
 }
 function aprDraw(results){
  const points=results[0].points,slider=el('aprDay');
- const plots=results.map(result=>aprChart(result,select));
+ el('aprResult').replaceChildren();
+ const plots=aprSlots(results).map(result=>aprChart(result,select));
  function select(i){
   slider.value=i;
   el('aprDate').textContent=iso(points[i].date);
@@ -842,14 +946,18 @@ function aprDraw(results){
  select(points.length-1);
 }
 let aprJob=0;
-function aprReset(message=''){
+function aprReset(){
  aprJob++;
  el('aprResult').replaceChildren();
  el('aprLegend').hidden=true;
  el('aprDay').oninput=null;
  el('aprStats').replaceChildren();
  el('aprError').textContent='';
- el('aprPhase').textContent=message;
+ el('aprProgress').hidden=true;
+ el('aprPhase').textContent='';
+ if(selectedDevice&&el('modelWin').open&&!el('apr').hidden){
+  aprSlots(aprOutputs(selectedDevice)).forEach(output=>aprChart(output));
+ }
  el('aprMeter').value=0;
  el('aprRun').disabled=false;
 }
@@ -860,32 +968,35 @@ async function aprSubmit(){
  const dates=aprDates.map(input=>input.valueAsNumber/day);
  el('aprRun').disabled=true;
  function phase(step,text){
+  el('aprProgress').hidden=false;
   el('aprPhase').textContent=text;
   el('aprMeter').value=step;
   // 단계 전환을 화면에 그린 후 다음 계산을 실행한다.
   return new Promise(resolve=>setTimeout(()=>resolve(job===aprJob),160));
  }
  try{
-  if(!await phase(0,`샘플링 · 외부 ${external.length}개 + 내부 3개`))return;
+  if(!await phase(0,`샘플링 · 외부신호 ${external.length}개와 연결된 내부신호`))return;
   const request=aprRequest(id,external,dates);
   const {raw,validCount,total,test,tag}=request;
+  const count=request.outputs.length;
   if(!await phase(1,`정상 운전 표본 선별 · ${validCount.toLocaleString()} / ${total.toLocaleString()}개`))return;
   const normal=aprBins(raw);
   if(!await phase(2,`Exact GPR 일괄 학습 · ${raw.length.toLocaleString()}개 → ${normal.length}개 구간 평균`))return;
   const model=aprFit(normal);
-  if(!await phase(3,`독립 시험 ${test.length}일 · 내부신호 3개 예측 중`))return;
+  if(!await phase(3,`독립 시험 ${test.length}일 · 내부신호 ${count}개 예측 중`))return;
   aprDraw(aprBatch(request,model));
   el('aprMeter').value=4;
-  el('aprPhase').textContent='예측 완료 · 3 / 3';
+  el('aprPhase').textContent=`예측 완료 · ${count} / ${count}`;
   el('aprStats').innerHTML=`<button type="button" class="plain ref" data-action="normalFlag" data-device="${id}">${tag}</button>　학습 ON ${raw.length.toLocaleString()}개 → 512개 평균　가중치 ${Math.min(...model.weights).toFixed(3)}~${Math.max(...model.weights).toFixed(3)}　시험 ${test.length}일`;
  }catch(error){
   aprReset();
+  el('aprProgress').hidden=false;
   el('aprError').textContent=error.message;
  }finally{
   if(job===aprJob)el('aprRun').disabled=false;
  }
 }
-el('aprForm').oninput=()=>aprReset('조건 변경 · 일괄 학습 및 예측을 다시 실행하세요.');
+el('aprForm').oninput=()=>aprReset();
 el('aprForm').onsubmit=e=>{e.preventDefault();aprSubmit()};
 </script>
 <dialog id="contextMenu" role="menu"></dialog>
@@ -910,7 +1021,7 @@ const icons={
  MTMV:'M4 6h15v12H4z M8 6V3h7v3 M19 10h3v4h-3 M1 8v8 M7 9v6m3-6v6m3-6v6m3-6v6 M6 18v3h11v-3'
 };
 function icon(k){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`}
-const screens=['대쉬보드','나의 기기','이상징후','전체 기기','관리'];
+const screens=['대쉬보드','나의 기기','이상징후','전체 기기','Notice'];
 const statusNames=['정상','주의','경보','판정 불가','전체'];
 const labels={PPHC:'수평펌프',PPVT:'수직펌프',MTMV:'유도전동기'};
 const systems={431:'RCS',432:'응축수',433:'복수',441:'기기 냉각수',442:'해수 냉각',451:'보조 냉각수'};
@@ -1026,7 +1137,7 @@ const devices=[...normalFlags.keys()].map((id,i)=>{
  const owner=['박지훈','김도윤','최민서','정유진','이서연','윤태호','한지우'][i%7];
  return {id,i,unit,leaf,type,plant,name,owner,originalOwner:owner,op,metrics,state,bad,statusTags,events:monitoringHistory(metrics,i),
   lead:metrics.reduce((a,b)=>b.state>a.state||b.state===a.state&&b.deviation>a.deviation?b:a),desc:systems[leaf]+' 계통 '+(motor?'구동':'이송')+'용',
-  perf:models.slice(0,3).some(m=>m.id===id),apr:models.slice(0,2).some(m=>m.id===id)};
+  perf:models.slice(0,3).some(m=>m.id===id)};
 });
 function badge(s,text=statusNames[s]){return `<span class="badge s${s}">${text}</span>`}
 function machine(d){return `<span class="machine ${d.type}">${icon(d.type)}</span>`}
@@ -1127,7 +1238,7 @@ function myDeviceRow(d,all=false){
  <td><button class="plain" data-action="model">${d.name}<br><span class="tag">${d.id}</span></button></td>
  <td>${operationButton(d)}</td><td>${d.metrics.length}개</td>
  <td class="currentCounts">${current}</td>${counts?`<td>${counts.continuous}</td><td>${counts.quarterly}</td>`:''}
- <td>${support(d.perf,'performance')}</td><td>${support(d.apr,'predict')}</td><td>${d.owner}</td></tr>`;
+ <td>${support(d.perf,'performance')}</td><td>${d.owner}</td></tr>`;
 }
 const sensorTemplates={
  PPHC:['전단 압력','후단 압력','유량','회전속도','축동력','흡입 온도','토출 온도','전동기 입력','A상 전류','A상 권선 온도','B상 권선 온도','C상 권선 온도','구동측 수평 진동','구동측 수직 진동','구동측 축방향 진동','반구동측 수평 진동','반구동측 수직 진동','구동측 베어링 온도','반구동측 베어링 온도'],
@@ -1343,7 +1454,7 @@ function renderData(){
  if(!rows.length)content.innerHTML='<div class="panel empty">'+(!subscribed().size&&view!==3?'구독 기기가 없습니다. <button data-view="3">전체 기기에서 구독</button>':'조건에 맞는 기기가 없습니다.')+'</div>';
  else if(view===0)content.innerHTML='<div class="cards">'+rows.map(card).join('')+'</div>';
  else{
-   const headers=['템플릿','이름/설비번호','운전상태','연결신호','이상징후(현재)','이상징후(상시, 미조치)','이상징후(분기, 미조치)','성능감시','APR','담당자'];
+   const headers=['템플릿','이름/설비번호','운전상태','연결신호','이상징후(현재)','이상징후(상시, 미조치)','이상징후(분기, 미조치)','성능감시','담당자'];
    if(view===3){headers.splice(5,2);headers.unshift('구독','호기','계통')}
    content.innerHTML=table(headers,rows.map(d=>myDeviceRow(d,view===3)));
  }
@@ -1390,16 +1501,16 @@ function noticeWindow(d,s){
 }
 function noticeEditor(item){
  if(isAdmin())return;
- const {id,d,s,key,before}=item;
+ const {id,d,s,key,before,ownerChange}=item;
  const last=notices.get(id),pending=last?.status==='대기';
  const proposed=pending?last.after:before;
  const input=(name,value,label)=>`<input name="${name}" type="number" step="any" aria-label="${label} 요청값" value="${value??''}" placeholder="—" ${pending?'readonly':''} ${s?'':'required'}>`;
- const fields=s?`<div class="limits">${limitKeys.map((k,i)=>`<label>${limitLabel(k,i)}<small>${before[k]??'—'}</small>${input(k,proposed[k],k)}</label>`).join('')}</div>`:
+ const fields=ownerChange?`<p>현재 담당자　${d.owner}　　 <label>요청 담당자　<select name="owner" ${pending?'disabled':''}>${ownerOptions(proposed)}</select></label></p>`:s?`<div class="limits">${limitKeys.map((k,i)=>`<label>${limitLabel(k,i)}<small>${before[k]??'—'}</small>${input(k,proposed[k],k)}</label>`).join('')}</div>`:
  table(['번호',...curveUnits(key),...curveUnits(key).map(t=>'요청 '+t)],before.map(([x,y],i)=>`<tr><td>${i+1}</td><td>${x}</td><td>${y}</td><td>${input('x'+i,proposed[i][0],(i+1)+'번 X')}</td><td>${input('y'+i,proposed[i][1],(i+1)+'번 Y')}</td></tr>`));
  dialogPage('Notice · '+item.title+' 변경 요청',`
  <div>${deviceLink(d.id)}　${s?tagLink(d,s)+' ('+s.unit+')':d.name}</div>
  <p id="lastResult"></p>
- <form id="noticeForm"><small>${s?'위는 현재 설정치, 아래는 요청값입니다. 빈칸은 미설정입니다.':'수정하려는 시험점의 요청값을 변경하세요.'}</small>
+ <form id="noticeForm"><small>${ownerChange?'변경할 담당자를 선택하고 사유를 입력하세요.':s?'위는 현재 설정치, 아래는 요청값입니다. 빈칸은 미설정입니다.':'수정하려는 시험점의 요청값을 변경하세요.'}</small>
  ${fields}
  <label>변경 사유<textarea name="reason" rows="3" maxlength="500" required ${pending?'readonly':''}></textarea></label>
  <div role="alert"></div>
@@ -1415,7 +1526,10 @@ function noticeEditor(item){
   const error=text=>form.querySelector('[role=alert]').textContent=text;
   const read=k=>form.elements[k].value===''?null:form.elements[k].valueAsNumber;
   let after;
-  if(s){
+  if(ownerChange){
+   after=form.elements.owner.value;
+   if(after===d.owner)return error('현재 담당자와 다른 이름을 선택하세요.');
+  }else if(s){
    after=Object.fromEntries(limitKeys.map(k=>[k,read(k)]));
    const values=Object.values(after).filter(v=>v!==null);
    if(!values.length||values.some((v,i)=>!Number.isFinite(v)||i>0&&v<=values[i-1]))return error('설정치를 하나 이상 입력하고 LL < L < NL < NH < H < HH 순서를 확인하세요.');
@@ -1428,13 +1542,14 @@ function noticeEditor(item){
   const entry={...item,after,reason,person:el('person').value,time:reportTime(),status:'대기'};
   notices.set(id,entry);
   noticeHistory.unshift(entry);
-  const button=s?el('modelBody').querySelector(`[data-action="notice"][data-signal="${d.metrics.indexOf(s)}"]`):el('charts').querySelector(`[data-metric="${key}"] .noticeBtn`);
-  button.textContent=noticeLabel(id);
+  const button=ownerChange?el('ownerNotice'):s?el('modelBody').querySelector(`[data-action="notice"][data-signal="${d.metrics.indexOf(s)}"]`):null;
+  if(button)button.textContent=noticeLabel(id);
   noticeEditor(item);
  };
 }
 function applyNotice(item){
  const {d,s,model,key,after}=item;
+ if(item.ownerChange){d.owner=after;return}
  if(!s){model.design[key]=after;return}
  s.limits=after;
  s.stage=limitStage(s.value,after);
@@ -1447,11 +1562,12 @@ function reviewNotice(item){
  if(!isAdmin())return;
  const {d,s,key,before,after,status}=item;
  const pending=status==='대기';
- const changes=s?limitKeys.filter(k=>before[k]!==after[k]).map(k=>[k+' ('+s.unit+')',before[k],after[k]]):
+ const changes=item.ownerChange?[['담당자',before,after]]:s?limitKeys.filter(k=>before[k]!==after[k]).map(k=>[k+' ('+s.unit+')',before[k],after[k]]):
  before.flatMap((pair,i)=>pair.flatMap((v,j)=>v===after[i][j]?[]:[[(i+1)+'번 '+curveUnits(key)[j],v,after[i][j]]]));
  const win=dialogPage('Notice · '+item.title,`
  <div>${deviceLink(d.id)}　${s?tagLink(d,s):d.name}</div>
  <p>${item.person} · ${item.time}　${status==='대기'?'검토 대기':status+' · '+item.closed}</p>
+ ${item.ownerChange&&pending&&before!==d.owner?`<p>요청 이후 담당자가 ${d.owner}(으)로 변경되었습니다. 승인하면 ${after}(으)로 지정됩니다.</p>`:''}
  ${table(['변경 항목','변경 전','요청값'],changes.map(row=>'<tr>'+row.map(v=>'<td>'+(v??'—')+'</td>').join('')+'</tr>'))}
  <h3>변경 사유</h3><p class="requestReason"></p>
  <form><label>처리 의견<textarea rows="3" maxlength="500" placeholder="반려 시 사유를 입력하세요." ${pending?'':'readonly'}></textarea></label>
@@ -1472,23 +1588,19 @@ function reviewNotice(item){
 }
 function renderAdmin(){
  if(!isAdmin())return go(0);
- const root=el('workspace');
  const n=noticeHistory.filter(r=>r.status==='대기').length;
- root.innerHTML=`<div class="tabs"><button data-tab="0" class="${tab?'':'active'}">Notice 처리 · 대기 ${n}</button><button data-tab="1" class="${tab?'active':''}">담당자 지정</button></div><div id="adminPanel" class="mine"></div>`;
+ el('workspace').innerHTML=`<div class="bar"><h2>검토 대기 ${n}건</h2><small>전체 ${noticeHistory.length}건 · 처리 완료 ${noticeHistory.length-n}건</small></div><div id="adminPanel" class="mine"></div>`;
  const panel=el('adminPanel');
- if(!tab){
   panel.innerHTML=noticeHistory.length?table(['요청 시각','요청자','기기','변경 대상','상태','처리 시각','검토'],noticeHistory.map((r,i)=>`<tr><td>${r.time}</td><td>${r.person}</td><td>${deviceName(r.d)}</td><td>${r.title}</td><td>${badge(r.status==='승인'?0:r.status==='대기'?1:2,r.status==='대기'?'검토 대기':r.status)}</td><td>${r.closed||'—'}</td><td><button data-review="${i}">${r.closed?'상세':'검토'}</button></td></tr>`)):'<div class="panel empty">접수된 Notice가 없습니다.</div>';
   panel.onclick=e=>{if(e.target.dataset.review!==undefined)reviewNotice(noticeHistory[+e.target.dataset.review])};
-  return;
- }
- panel.innerHTML='<div class="bar"><label>설비 검색　<input type="search" placeholder="설비번호, 기기명, 담당자"></label><small role="status">담당자 변경은 즉시 반영됩니다.</small></div>'+table(['호기','계통','기기','템플릿','담당자'],devices.map(d=>`<tr><td>${d.plant}호기</td><td>${systems[d.leaf]}</td><td>${deviceName(d)}</td><td>${d.type}</td><td><select aria-label="${d.id} 담당자" data-owner="${d.i}">${ownerNames.map(name=>`<option ${d.owner===name?'selected':''}>${name}</option>`).join('')}</select></td></tr>`));
- panel.querySelector('input').oninput=e=>devices.forEach((d,i)=>panel.querySelector('tbody').rows[i].hidden=![d.id,d.name,d.owner].join(' ').toLowerCase().includes(e.target.value.trim().toLowerCase()));
- panel.onchange=e=>{
-  if(!isAdmin()||e.target.dataset.owner===undefined)return;
-  const d=devices[+e.target.dataset.owner];
-  d.owner=e.target.value;
-  panel.querySelector('[role=status]').textContent=d.id+' · '+d.owner+' 담당자로 지정했습니다.';
- };
+}
+const ownerKey=d=>d.id+'/owner';
+function ownerOptions(selected){
+ return ownerNames.map(name=>`<option ${selected===name?'selected':''}>${name}</option>`).join('');
+}
+function ownerField(d){
+ return isAdmin()?`<select id="modelOwner" aria-label="담당자" title="선택하면 즉시 반영됩니다">${ownerOptions(d.owner)}</select>`:
+ `${d.owner} <button class="noticeBtn" id="ownerNotice" aria-label="담당자 변경 요청">${noticeLabel(ownerKey(d))}</button>`;
 }
 
 const bandColors=['#dc4557','#ef941f','#f8cc4b','#179858','#f8cc4b','#ef941f','#dc4557'];
@@ -1618,19 +1730,304 @@ function acknowledge(row){
  }
 }
 el('modelWin').append(el('perfPanel'),el('apr'));
-el('modelWin').addEventListener('close',()=>aprReset());
+el('modelWin').addEventListener('close',()=>{aprReset();el('aiPanel')?.stopChat?.()});
 function loadPerformance(){
  showPerformance(models.find(model=>model.id===selectedDevice.id));
 }
 el('span').onchange=loadPerformance;
+// 공개 자료는 배경 설명에만 사용하며 작업 이력과 분류는 가상이다.
+const aiSources={
+ winding:['Seabrook · 미국 NRC 사건 통보 보고서 · 2016-10-21','냉각수 펌프 전동기의 고정자 절연 내부에 빈 공간이 확인됐습니다. 열이 잘 빠지지 않아 국부 과열과 절연 열화가 빨라진 사례입니다.'],
+ bearing:['Sequoyah 2 · 미국 NRC IN 83-51 · 1982-10-20 발생','비상 디젤발전기 성능시험에서 냉각수 순환펌프의 볼 베어링 고장이 확인됐고, 베어링 교체 후 발전기가 복귀했습니다.'],
+ flow:['Columbia · 미국 NRC IN 2007-05 · 2005-06-14 발생','용수 펌프의 유량이 규격을 벗어나고 양정과 전류가 낮아졌습니다. 분해 결과 축 손상에 따른 임펠러와 케이싱의 접촉 마모가 확인됐습니다.']
+};
+const aiRecords=[
+ ['M-2417','2024-09-12','motor','winding','권선 과열과 절연 열화','권선 온도 상승 이후 절연 성능이 저하돼 운전을 유지하지 못했습니다. 분해 검사에서 고정자 권선의 국부 손상이 기록됐습니다.',['계속운전 실패','전기회로 · 고정자 권선','절연부 손실','분해 정비'],'권선 보수 후 시험에서 온도 상승 폭이 줄었습니다.'],
+ ['M-2311','2023-07-18','motor','winding','냉각 불량에 따른 온도 상승','여러 상의 권선 온도가 함께 상승했지만 전류 변화는 작았습니다. 정비 기록에는 냉각 통로에 쌓인 이물질이 원인으로 남아 있습니다.',['냉각 성능 저하','냉각 통로','이물질 축적','분해 청소'],'청소 후 같은 부하에서 권선 온도가 이전 수준으로 돌아왔습니다.'],
+ ['M-2505','2025-04-08','motor','current','상전류 불균형과 발열','A상 전류 편차와 단자부 발열이 함께 기록됐습니다. 권선 자체보다 단자 접촉부에 열이 집중된 사례입니다.',['전류 불균형','전원 단자','접촉부 열화','단자 교체'],'작업 후 상전류 편차가 감소했습니다.'],
+ ['M-2209','2022-11-10','motor','current bearing','부하 전류와 권선 온도 상승','구동 부하가 커진 시점부터 전류와 권선 온도가 함께 올랐습니다. 정비 시 구동측 베어링의 회전 저항이 확인됐습니다.',['과부하 정지','구동측 베어링','마찰 증가','베어링 교체'],'정비 후 부하 전류가 안정됐습니다.'],
+ ['M-2512','2025-08-26','motor','bearing','전동기 베어링 진동 증가','구동측에서 진동과 베어링 온도가 함께 올랐습니다. 분해 기록에는 전동체 표면 손상이 남아 있습니다.',['회전 불량','구동측 베어링','전동체 손상','베어링 교체'],'시험 운전 중 진동이 감소했습니다.'],
+ ['P-2518','2025-06-24','pump','bearing','축 진동과 베어링 소음','진동 증가와 함께 구동측에서 간헐적인 소음이 기록됐습니다. 분해 후 베어링 궤도면의 손상이 확인됐습니다.',['계속운전 실패','구동측 베어링','궤도면 손상','베어링 교체'],'정비 후 회전 소음과 진동이 감소했습니다.'],
+ ['P-2406','2024-03-19','pump','bearing','정비 후 진동 재발','정비 직후부터 축 방향 진동이 높았습니다. 베어링 표면은 양호했지만 펌프와 전동기 축 사이의 정렬 편차가 확인됐습니다.',['진동 과다','축 이음부','축 정렬 불량','정렬 조정'],'같은 운전점에서 진동이 낮아졌습니다.'],
+ ['P-2503','2025-02-06','pump','flow','유량·양정 동반 저하','유량과 후단 압력이 함께 떨어지고 전동기 전류도 낮아졌습니다. 분해 시 임펠러 접촉 흔적과 마모가 확인됐습니다.',['요구 유량 미달','임펠러','케이싱 접촉 마모','분해 정비'],'부품 교체 후 성능시험에서 양정이 회복됐습니다.'],
+ ['P-2314','2023-10-17','pump','flow','전단 압력과 유량 저하','전단 압력이 먼저 낮아지고 유량이 감소했습니다. 흡입측 여과기에 이물질이 쌓여 유로가 좁아진 사례입니다.',['흡입 유량 부족','흡입 여과기','이물질 축적','여과기 청소'],'청소 후 전단 압력과 유량이 회복됐습니다.']
+].map(([id,date,group,topic,title,history,nodes,result])=>({id,date,group,topic,title,history,nodes,result}));
+const aiTopics={
+ winding:['권선 온도 상승',/권선|절연|온도|과열|발열/,'권선의 국부 손상과 냉각 불량 모두 온도 상승으로 나타났습니다. 두 사례의 차이는 전류 변화와 열이 집중된 위치였습니다.'],
+ current:['전류 불균형',/전류|전력|과부하|단자|불균형/,'한 상에 집중된 발열과 기계적 부하 증가가 각각 기록됐습니다. 전류가 변한 범위와 동반 증상이 달랐습니다.'],
+ bearing:['베어링 진동 증가',/진동|베어링|소음|정렬|회전/,'회전부의 마찰이나 표면 손상은 진동과 소음으로 나타났습니다. 정비 전후의 발생 시점도 사례를 구분하는 단서였습니다.'],
+ flow:['유량·양정 저하',/유량|압력|양정|효율|임펠러|토출|흡입/,'유량 부족이 공통으로 나타났지만 임펠러 손상과 흡입측 막힘은 압력이 먼저 변한 위치가 달랐습니다.']
+};
+// FMEA의 고장 효과를 역으로 탐색한다. 방향 및 설비 간 연결은 가상 시나리오다.
+const symptomTypes=[
+ ['권선 온도',/권선(?:온도|온)?|코일온도/],['유량',/유량|토출량/],
+ ['전단 압력',/전단압력|흡입압력|흡입압/],['후단 압력',/후단압력|토출압력|토출압|양정/],
+ ['진동',/진동/],['전류',/전류/],['회전속도',/회전속도|회전수|rpm/i],
+ ['전력',/전력|축동력|전동기입력/],['전압',/전압/],['주파수',/주파수/],
+ ['흡입 온도',/흡입온도/],['토출 온도',/토출온도/]
+];
+const failureEffects={
+ '구동 부하 증가':['권선 온도↑','전류↑','전력↑'],
+ '회전 저항 증가':['회전속도↓','유량↓','진동↑'],
+ '국부 과열':['권선 온도↑','전류↑'],
+ '방열 성능 저하':['권선 온도↑'],
+ '수력 성능 저하':['유량↓','후단 압력↓','진동↑','전력↓'],
+ '흡입 손실 증가':['전단 압력↓','유량↓','진동↑'],
+ '토출 저항 증가':['후단 압력↑','유량↓'],
+ '공급 압력 증가':['전단 압력↑','후단 압력↑'],
+ '압력 계측 편차':['전단 압력↑','후단 압력↑'],
+ '구동 속도 상승':['회전속도↑','유량↑','후단 압력↑','주파수↑'],
+ '구동 토크 저하':['전압↓','주파수↓','회전속도↓','전류↑'],
+ '전기적 스트레스':['전압↑','전류↑','권선 온도↑'],
+ '열 유입 증가':['흡입 온도↑','토출 온도↑']
+};
+const failureModes=[
+ ['베어링 윤활 불량','구동축 마찰 증가',['구동 부하 증가','회전 저항 증가'],'마찰로 부하가 커지고 회전속도까지 떨어진 경우에만 유량 감소와 연결됩니다.'],
+ ['임펠러와 케이싱 접촉','펌프 회전부 간섭',['구동 부하 증가','수력 성능 저하'],'접촉 저항에 따른 전동기 발열과 임펠러 손상에 따른 유량 저하가 함께 나타나는 가정입니다.'],
+ ['권선 절연 열화','권선 층간 단락',['국부 과열'],'권선 내부의 국부 발열 경로입니다. 열화 여부는 온도만으로 판별할 수 없습니다.'],
+ ['냉각 통로 막힘','전동기 냉각 불량',['방열 성능 저하'],'부하 변화가 작아도 열이 충분히 빠져나가지 않는 경우입니다.'],
+ ['임펠러 부식·마모','펌프 성능 저하',['수력 성능 저하'],'임펠러 손상으로 같은 회전속도에서 유량과 양정이 저하되는 경로입니다.'],
+ ['흡입 여과기 막힘','흡입 유로 제한',['흡입 손실 증가'],'전단 압력 저하가 동반되는 유량 감소를 설명합니다.'],
+ ['토출 유로 협착','토출 흐름 제한',['토출 저항 증가'],'후단 압력이 높아지면서 유량이 줄어드는 경우입니다.'],
+ ['상류 압력 조절 편차','흡입측 과압',['공급 압력 증가'],'상류 압력 변화가 펌프 전후의 압력에 함께 반영될 수 있습니다.'],
+ ['압력 계측 기준 편차','압력 지시 이상',['압력 계측 편차'],'실제 압력 변화와 계측 이상을 구별하려면 독립적인 압력 기록이 필요합니다.'],
+ ['속도 제어 편차','과속 운전',['구동 속도 상승'],'회전속도와 유량, 양정이 함께 높아지는 가정입니다.'],
+ ['전원 공급 변동','구동력 부족',['구동 토크 저하'],'전압 또는 주파수 변화와 속도 저하가 연계되는 경우입니다.'],
+ ['공급 전압 상승','전동기 과여자',['전기적 스트레스'],'공급 전압과 전류가 함께 높아지는 조건을 가정합니다.'],
+ ['유입 유체 온도 상승','계통 열부하 증가',['열 유입 증가'],'펌프 자체 고장 외에 상류 유체 온도가 영향을 주는 경우입니다.']
+];
+function statedSymptoms(text){
+ const q=text.replace(/\s/g,'');
+ const hits=symptomTypes.flatMap(([name,re])=>{
+  const match=re.exec(q);
+  return match?[{name,start:match.index,end:match.index+match[0].length}]:[];
+ }).sort((a,b)=>a.start-b.start);
+ return hits.flatMap(({name,end},i)=>{
+  const phrase=q.slice(end,hits[i+1]?.start);
+  if(/않|아니|정상|없|그대로/.test(phrase))return [];
+  const dir=/줄|감소|하락|낮|떨어|저하|저압|부족|내려|↓/.test(phrase)?'↓':/상승|높|증가|과열|오르|올라|커지|초과|과다|↑/.test(phrase)?'↑':'';
+  return dir?[name+dir]:[];
+ });
+}
+function inferFault(d,question){
+ const stated=statedSymptoms(question);
+ const live=/현재|지금|경보|오늘|이 설비|이 기기/.test(question)&&(!stated.length||/경보.*(함께|반영|포함)/.test(question));
+ const signals=live?d.metrics.filter(s=>s.stage):[];
+ const keys=new Set(stated);
+ for(const s of signals){
+  const kind=symptomTypes.find(([,re])=>re.test(s.name.replace(/\s/g,'')));
+  keys.add((kind?.[0]||s.name)+(s.stage.endsWith('H')?'↑':'↓'));
+ }
+ const observed=[...keys];
+ const options=failureModes.map(([cause,mode,effects,detail])=>{
+  const paths=effects.map(effect=>({effect,hits:failureEffects[effect].filter(k=>keys.has(k))})).filter(p=>p.hits.length);
+  const hits=[...new Set(paths.flatMap(p=>p.hits))];
+  const missing=observed.filter(k=>!hits.includes(k));
+  const extra=[...new Set(effects.flatMap(e=>failureEffects[e]))].filter(k=>!keys.has(k));
+  return {cause,mode,detail,paths,hits,missing,extra};
+ }).filter(o=>o.hits.length).sort((a,b)=>b.hits.length-a.hits.length);
+ const result={fault:true,live,signals,stated,options,observed};
+ const lead=options[0];
+ if(!lead){
+  result.text=!observed.length?(live?'현재 이 설비에 경보나 주의 상태인 신호가 없어 원인 추정을 보류했습니다. 관찰한 증상이 있다면 신호명과 변화 방향을 알려주세요.':'어떤 신호가 어떻게 변했나요? 예를 들어 “유량이 줄고 진동이 증가했어”처럼 입력해 주세요.'):'해당 방향의 증상을 설명할 경로가 내장 고장 지식 그래프에 없습니다. 원인 추정을 보류했습니다.';
+  return result;
+ }
+ const tied=options.filter(o=>o.hits.length===lead.hits.length);
+ const prefix=live?'현재 경보 '+signals.filter(s=>s.state===2).length+'건, 주의 '+signals.filter(s=>s.state===1).length+'건을 반영했습니다. ':'';
+ result.text=prefix+observed.join(' · ')+' 조건에서 '+options.length+'개의 후보가 연결됩니다. '+tied.slice(0,2).map(o=>'‘'+o.cause+'’').join(', ')+(lead.missing.length?' 등은 일부 증상만 설명합니다.':' 경로가 입력 증상과 모두 연결됩니다.')+'\n'+lead.detail;
+ return result;
+}
+function drawFault(box,d,result,onSelect){
+ const {live,signals,stated,options,observed}=result;
+ const evidence=signals.map(s=>`<span class="faultSignal">${tagLink(d,s)} · ${s.name} ${s.value} ${s.unit} ${badge(s.state,s.stage)} <small>기준 ${s.limits[s.stage]}</small></span>`).join('');
+ box.innerHTML=`<div class="faultInputs">${live?`<small>현재상태 · ${snapshotKst.toISOString().slice(0,13).replace('T',' ')}:00 KST</small>${evidence}`:''}
+ ${stated.length?`<small>사용자 진술 · ${stated.join(' · ')}　｜　가상 펌프·전동기 조합, 측정값과 별도</small>`:''}</div>`;
+ if(!options.length)return;
+ box.insertAdjacentHTML('beforeend',`<div class="aiGrid faultGrid"><div><h3>원인 후보 <small>일치 증상 수 기준</small></h3>${options.map(o=>`<button class="aiCase"><b>${o.cause}</b><small>${o.hits.length} / ${observed.length}개 일치 · ${o.mode}</small></button>`).join('')}</div><div class="aiDetail"></div></div>`);
+ const buttons=[...box.querySelectorAll('.aiCase')];
+ function show(i){
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  const o=options[i];
+  onSelect(o);
+  box.querySelector('.aiDetail').innerHTML=`<h3>추정 근거　<small>증상에서 원인으로 역추적</small></h3>
+   <ol class="aiGraph">${[o.paths.map(p=>p.hits.join(' · ')).join('<br>'),o.paths.map(p=>p.effect).join('<br>'),o.mode,o.cause].map((v,j)=>`<li class="s${[4,1,2,4][j]}"><small>${['관측 증상','고장 효과','고장모드','원인 후보'][j]}</small><b>${v}</b></li>`).join('')}</ol>
+   ${o.detail}
+   ${o.missing.length?`<div><b>설명되지 않는 증상</b>　${o.missing.join(' · ')}</div>`:''}
+   ${o.extra.length?`<div><b>추가 구분 신호</b>　${o.extra.join(' · ')} <small>· 가정</small></div>`:''}
+   <div class="aiSource">FMEA 참고 · IAEA TECDOC 2084 표 7 · TU Sofia 전동기 분석 · NRC Seabrook<br>센서 연결은 시연용 가정입니다. 일치 수는 고장 확률이 아닙니다.</div>`;
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>show(i));
+ show(0);
+}
+function startCaseDemo(d){
+ const panel=el('aiPanel'),motor=d.type==='MTMV';
+ const topics=motor?['winding','current','bearing']:d.type==='PPVT'?['flow','bearing']:['bearing','flow'];
+ const samples={combined:'권선 온도가 상승하고 유량은 줄어들고 있는데 고장의 원인이 뭘까?',live:'지금 이 설비에서 발생한 고장의 원인이 뭘까?',winding:'이 설비에 권선 온도가 높아지고 있는데, 과거 유사 설비의 사례를 찾아줄래?',current:'전류 불균형이 나타난 전동기의 정비 이력을 알려줘.',bearing:'베어링 진동이 커지고 소음이 나는데, 유사한 고장 사례가 있어?',flow:'유량과 후단 압력이 함께 떨어진 펌프의 정비 이력을 찾아줘.'};
+ panel.innerHTML=`<div class="spread aiTop"><h3>${icon('pulse')} 정비 이력 검색 · 고장원인 추정</h3><small>오프라인 데모 · 가상 이력 · LLM 미연결</small></div>
+ <div id="aiLog" role="log" aria-label="정비 사례 대화" tabindex="0"></div>
+ <div class="aiComposer"><div class="flex aiChips"><small>원인 추정</small><button data-topic="live">현재 경보 분석</button><button data-topic="combined">권선 온도↑ · 유량↓</button><small>이력 검색</small>${topics.map(t=>`<button data-topic="${t}">${aiTopics[t][0]}</button>`).join('')}</div>
+ <form id="aiForm"><textarea id="aiQuery" rows="1" aria-label="질문" maxlength="500" placeholder="이 설비의 증상이나 이전 사례에 대해 물어보세요"></textarea><button class="primary" id="aiSend"></button></form>
+ <div class="spread"><small>가상 사례이며 실제 설비 진단이나 작업 지시가 아닙니다.</small><small>Enter 전송 · Shift+Enter 줄바꿈</small></div></div>`;
+ const input=el('aiQuery'),log=el('aiLog'),form=el('aiForm'),send=el('aiSend');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let context=null,active=null,follow=true;
+ function resize(){input.style.height='auto';input.style.height=input.scrollHeight+'px'}
+ function bottom(){if(follow&&log.clientHeight)log.scrollTop=log.scrollHeight}
+ log.onscroll=()=>{follow=log.scrollHeight-log.scrollTop-log.clientHeight<48};
+ function controls(){
+  const label=active?'답변 중지':'전송';
+  send.title=label;
+  send.setAttribute('aria-label',label);
+  send.disabled=!active&&!input.value.trim();
+  send.innerHTML=active?'<svg viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor"/></svg>':'<svg viewBox="0 0 20 20"><path d="M10 17V3M4 9l6-6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+ }
+ function resolveQuestion(question){
+  if(!/사례|이력|과거/.test(question)&&(/고장.*원인|원인.*추정|예측|진단|경보.*(분석|원인)|지금.*(왜|원인)|현재.*원인|이 설비.*원인/.test(question)||statedSymptoms(question).length)){
+   return inferFault(d,question);
+  }
+  if(context?.candidate&&/근거|왜|원인|추가|구분|신호|비교|차이/.test(question)&&!/사례|이력/.test(question)){
+   const {candidate:o,options}=context;
+   const other=options.find(item=>item!==o);
+   const text=/비교|차이/.test(question)&&other?
+    `‘${o.cause}’와 ‘${other.cause}’ 경로를 비교해 볼게요. ${o.detail} 반면 ‘${other.cause}’ 경로는 다음과 같습니다. ${other.detail}`:
+    `‘${o.cause}’ 후보는 ${o.hits.join(' · ')} 증상에 근거합니다. ${o.detail}`+
+    (o.extra.length?' 이 경로에서 추가로 예상하는 신호는 '+o.extra.join(' · ')+'입니다.':'')+
+    (o.missing.length?' 다만 '+o.missing.join(' · ')+' 증상까지 설명되지는 않습니다.':'');
+   return {text,followFault:true};
+  }
+  if(context?.record){
+   const {record,rows}=context;
+   const other=rows.find(r=>r!==record);
+   const [mode,part,cause,work]=record.nodes;
+   const prefix=record.id+' ‘'+record.title+'’ 사례에서는 ';
+   if(/비교|차이/.test(question)&&other)return {text:`${record.id}의 원인은 ${cause}, ${other.id}의 원인은 ${other.nodes[2]}입니다. 정비 방법도 각각 ${work}, ${other.nodes[3]}로 달랐습니다.`};
+   if(/두 번째|두번째|다른 사례|다른 이력|첫 번째|첫번째/.test(question)){
+    const chosen=/첫/.test(question)?rows[0]:/두/.test(question)?rows[1]:other;
+    if(chosen)return {text:chosen.title+' 사례입니다. '+chosen.history,rows,topic:context.topic,chosen};
+   }
+   if(!/권선|전류|진동|유량|압력|양정|온도/.test(question)){
+    if(/작업|조치|정비 방법|수리|결과/.test(question))return {text:prefix+part+'에 대한 '+work+' 작업이 기록됐습니다. '+record.result};
+    if(/원인|왜|부품|고장모드/.test(question))return {text:prefix+'고장모드는 ‘'+mode+'’, 원인은 ‘'+cause+'’로 분류됐습니다. 관련 부품은 '+part+'입니다. '+record.history};
+   }
+  }
+  const terms=question.match(/고정자|절연|권선|온도|발열|과열|전류|전력|과부하|단자|불균형|진동|베어링|소음|정렬|회전|유량|압력|양정|효율|임펠러|토출|흡입|전단|후단|냉각|이물질|마모/g)||[];
+  const group=motor?'motor':'pump';
+  const score=r=>terms.filter(t=>[r.title,r.history,...r.nodes].join(' ').includes(t)).length;
+  const candidates=aiRecords.filter(r=>r.group===group).sort((a,b)=>score(b)-score(a));
+  const topic=topics.find(t=>aiTopics[t][1].test(question))||(score(candidates[0])?candidates[0].topic.split(' ')[0]:null);
+  if(!topic)return {text:'관련 이력을 찾지 못했습니다. 아래 예시를 선택하거나 어떤 증상이 나타났는지 조금 더 알려주세요.'};
+  const rows=candidates.filter(r=>r.topic.split(' ').includes(topic));
+  const summary=aiTopics[topic][2];
+  return {rows,topic,text:`${motor?'유도전동기':'펌프'}에서 비슷한 정비 이력 ${rows.length}건을 찾았습니다. 가장 가까운 기록은 ${rows[0].date}의 ‘${rows[0].title}’ 사례입니다.
+${summary}`};
+ }
+ function showCases(matches,{rows,topic,chosen}){
+  matches.innerHTML=`<div class="aiGrid"><div><h3>유사 정비 이력</h3>${rows.map((r,i)=>`<button class="aiCase" data-index="${i}"><small>${r.date}　·　${r.id}</small><b>${r.title}</b></button>`).join('')}</div><div class="aiDetail"></div></div>`;
+  const buttons=[...matches.querySelectorAll('.aiCase')];
+  function show(i){
+   const record=rows[i],source=motor&&topic==='bearing'?null:aiSources[topic];
+   context={record,rows,topic};
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+   matches.querySelector('.aiDetail').innerHTML=`<h3>설비 고장 지식 그래프　<small>${record.id} · 가상 이력</small></h3>
+   ${record.history}
+   <ol class="aiGraph" aria-label="고장과 정비의 관계">${record.nodes.map((node,j)=>`<li class="s${[2,4,1,0][j]}"><small>${['고장모드','고장부품','고장원인','작업방법'][j]}</small><b>${node}</b></li>`).join('')}</ol>
+   <b>정비 결과</b>　${record.result}
+   ${source?`<div class="aiSource"><b>공개 참고 사례</b>　${source[0]}<br>${source[1]}</div>`:''}`;
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>show(i));
+  show(chosen?rows.indexOf(chosen):0);
+ }
+ function ask(question,animate=false){
+  if(active||!question)return;
+  const turn=document.createElement('div');
+  turn.className='aiTurn';
+  turn.innerHTML=`<div class="aiQuestion"></div><div class="aiAgent">${icon('pulse')}<b>AI 분석</b></div><div class="aiAnswer"></div><div class="aiMatches"></div>`;
+  log.append(turn);
+  const bubble=turn.querySelector('.aiQuestion'),answer=turn.querySelector('.aiAnswer');
+  const result=resolveQuestion(question);
+  turn.querySelector('.aiAgent b').textContent=result.fault||result.followFault?'온톨로지 · 고장원인 추정':'정비 이력 검색 · RAG 데모';
+  follow=true;
+  const job={timer:0};
+  active=job;
+  controls();
+  function finish(){
+   clearTimeout(job.timer);
+   active=null;
+   controls();
+   bottom();
+  }
+  job.stop=()=>{
+   bubble.textContent=question;
+   turn.querySelectorAll('.aiTyping').forEach(n=>n.classList.remove('aiTyping'));
+   answer.textContent=(answer.textContent||'')+' · 응답 중지';
+   finish();
+  };
+  function type(node,text,done,questionMode=false){
+   const chars=Array.from(text);
+   let i=0;
+   node.textContent='';
+   node.classList.add('aiTyping');
+   function tick(){
+    if(active!==job||!panel.isConnected)return;
+    const step=reduced?chars.length:questionMode?1:2+Math.floor(Math.random()*3);
+    node.textContent+=chars.slice(i,i+step).join('');
+    i+=step;
+    bottom();
+    if(i>=chars.length){node.classList.remove('aiTyping');done();return}
+    const pause=/[.!?。]$/.test(node.textContent)?130:0;
+    job.timer=setTimeout(tick,pause+(questionMode?28:20)+Math.random()*22);
+   }
+   tick();
+  }
+  function respond(){
+   answer.textContent=result.fault||result.followFault?'센서 증상과 고장모드를 연결하고 있습니다…':'정비 이력을 살펴보고 있습니다…';
+   bottom();
+   job.timer=setTimeout(()=>type(answer,result.text,()=>{
+    if(result.fault){
+     context=null;
+     drawFault(turn.querySelector('.aiMatches'),d,result,candidate=>context={candidate,options:result.options});
+    }
+    if(result.rows)showCases(turn.querySelector('.aiMatches'),result);
+    const anchor=follow&&result.fault;
+    finish();
+    if(anchor)log.scrollTop+=turn.getBoundingClientRect().top-log.getBoundingClientRect().top;
+   }),reduced?0:380);
+  }
+  if(animate)type(bubble,question,respond,true);
+  else{bubble.textContent=question;respond()}
+ }
+ panel.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{
+  if(active)active.stop();
+  ask(samples[b.dataset.topic],true);
+ });
+ input.oninput=()=>{resize();controls()};
+ input.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){
+   e.preventDefault();
+   if(!active)form.requestSubmit();
+  }
+ };
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(active){active.stop();return}
+  const question=input.value.trim();
+  input.value='';resize();ask(question);input.focus();
+ };
+ panel.resumeChat=bottom;
+ panel.stopChat=()=>active?.stop();
+ ask(samples[topics[0]],true);
+}
 function selectModelTab(button){
  if(button.disabled)return;
  if(button.id==='perfTab'&&!button.dataset.loaded){
   loadPerformance();
   button.dataset.loaded='true';
  }
- if(button.id==='aprTab'&&!button.dataset.loaded){
-  aprSubmit();
+ if(button.id==='aprTab'&&!el('aprResult').childElementCount){
+  aprSlots(aprOutputs(selectedDevice)).forEach(output=>aprChart(output));
+ }
+ if(button.id==='aiTab'&&!button.dataset.loaded){
+  startCaseDemo(selectedDevice);
   button.dataset.loaded='true';
  }
  const current=button.id==='currentTab';
@@ -1641,6 +2038,7 @@ function selectModelTab(button){
   tabButton.tabIndex=selected?0:-1;
   el(tabButton.getAttribute('aria-controls')).hidden=!selected;
  }
+ if(button.id==='aiTab')el('aiPanel').resumeChat();
  el('currentLegend').hidden=!current;
  el('monitorSummary').hidden=button.id!=='monitorTab';
  el('quarterSummary').hidden=button.id!=='quarterTab';
@@ -1669,20 +2067,30 @@ function modelWindow(d,date){
  const names=sensorTemplates[d.type];
  const labelsRow=limitKeys.map(limitLabel).join('');
  el('modelBody').innerHTML=`<div class="spread"><div class="flex">${machine(d)}<div><h2>${d.type}　${deviceLink(d.id,undefined,undefined,d.name+' · '+d.id)}</h2>
- <small>${d.plant}　${d.desc}　담당자 ${d.owner}　연결 ${d.metrics.length} / ${names.length}개</small></div>${operationButton(d)}</div>
+ <small>${d.plant}　${d.desc}　담당자 ${ownerField(d)}　연결 ${d.metrics.length} / ${names.length}개</small></div>${operationButton(d)}</div>
  <div class="flex">
  ${subscribed().has(d.i)?'':`<button data-action="subscribe" data-i="${d.i}">구독하기</button>`}</div></div>
  <div class="flex modelTools"><div role="tablist" aria-label="모델 정보"><button class="plain currentTab" role="tab" data-action="modelTab" id="currentTab" aria-selected="true" aria-controls="currentPanel">현재상태</button>
  <button class="plain" role="tab" data-action="modelTab" id="monitorTab" aria-selected="false" aria-controls="monitorPanel" tabindex="-1">상시감시</button>
  <button class="plain" role="tab" data-action="modelTab" id="quarterTab" aria-selected="false" aria-controls="quarterPanel" tabindex="-1">분기감시</button>
  <button class="plain optionalTab" role="tab" data-action="modelTab" id="perfTab" aria-selected="false" aria-controls="perfPanel" tabindex="-1" ${d.perf?'':'disabled title="성능평가 미지원"'}>성능평가</button>
- <button class="plain optionalTab" role="tab" data-action="modelTab" id="aprTab" aria-selected="false" aria-controls="apr" tabindex="-1" ${d.apr?'':'disabled title="APR 미지원"'}>APR</button>
- <button class="plain optionalTab" role="tab" id="aiTab" aria-selected="false" aria-controls="aiPanel" tabindex="-1" disabled>AI 분석</button></div>
+ <button class="plain optionalTab" role="tab" data-action="modelTab" id="aprTab" aria-selected="false" aria-controls="apr" tabindex="-1">APR</button>
+ <button class="plain optionalTab" role="tab" data-action="modelTab" id="aiTab" aria-selected="false" aria-controls="aiPanel" tabindex="-1">AI 분석</button></div>
  <small id="quarterSummary" aria-live="polite" hidden></small>
  <small id="monitorSummary" aria-live="polite" hidden></small>
  <small id="currentLegend">운전구간　🟢 정상　🟡 주의　🔴 경보　▼ 현재값　·　— 미설정</small></div>`+
  '<div role="tabpanel" id="currentPanel" aria-labelledby="currentTab">'+table(['번호','신호타입','태그명','현재값','운전구간',`<div style="text-align:center">설정치</div><div class="limits">${labelsRow}</div>`,...(isAdmin()?[]:['변경 요청'])],names.map((name,i)=>modelRow(d,name,i)))+'</div><div role="tabpanel" class="modelEvents" id="monitorPanel" aria-labelledby="monitorTab" hidden></div><div role="tabpanel" class="modelEvents" id="quarterPanel" aria-labelledby="quarterTab" hidden></div><div role="tabpanel" id="aiPanel" aria-labelledby="aiTab" hidden></div>';
  const end=date??(view===2&&tab===2?periods[2][1]:cutoff);
+ if(isAdmin()){
+  el('modelOwner').onchange=e=>{
+   if(!isAdmin())return;
+   d.owner=e.target.value;
+   renderData();
+   if(el('noticeWin').open&&view===4)el('noticeWin').close();
+  };
+ }else{
+  el('ownerNotice').onclick=()=>noticeEditor({id:ownerKey(d),d,ownerChange:true,title:'담당자',before:d.owner});
+ }
  d.reportDate=end;
  d.quarters=quarterlyFindings(d,end);
  monitoringPanel(d);
@@ -1882,7 +2290,6 @@ document.addEventListener('click',e=>{
   case 'operation':operationWindow(d);break;
   case 'trend':openSignalTrend(d,a);break;
   case 'performance':modelWindow(d);selectModelTab(el('perfTab'));break;
-  case 'predict':modelWindow(d);selectModelTab(el('aprTab'));break;
  }
 });
 el('person').onchange=()=>go(view);
