@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my 발전소 · 기기 성능감시</title>
+<style>
+body{background:var(--canvas);color:var(--ink);font:16px/1.6 "Malgun Gothic",sans-serif;margin:5vw auto;padding:0 4%;max-width:1180px}
+header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{margin:6px 0}strong{color:var(--brand)}button{padding:8px 14px;border:1px solid var(--control);border-radius:7px;background:var(--surface);color:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}section{background:var(--surface);overflow:auto;border:1px solid var(--line);border-radius:14px;margin:24px 0}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:17px 13px;border-bottom:1px solid var(--line)}th{background:var(--raised);color:var(--ink)}td:first-child,th:first-child,td:last-child,th:last-child{text-align:left}
+small,p{color:var(--muted)}
+b{color:inherit}
+button[aria-pressed=true]:not(#theme){background:var(--selection);color:var(--brand)}
+</style>
+<style>
+*{box-sizing:border-box}
+:root{
+ color-scheme:light;--ink:#242424;--muted:#5b5b5b;--line:#dedede;--brand:#005fb8;--accent:#0078d4;
+ --canvas:#f3f3f3;--surface:#fff;--raised:#f6f6f6;--hover:#eaeaea;--selection:#e3efff;--control:#c8c8c8;
+ --purple:#6941a5;--purpleBg:#f0ebfb;--green:#13733a;--greenBg:#e4f5e9
+}
+:root[data-theme=dark]{
+ color-scheme:dark;--ink:#e4e4e4;--muted:#b0b0b0;--line:#3c3c3c;--brand:#75beff;--accent:#0078d4;
+ --canvas:#181818;--surface:#1f1f1f;--raised:#2b2b2b;--hover:#343434;--selection:#163957;--control:#505050;
+ --purple:#c9a8ff;--purpleBg:#382d4c;--green:#73d89a;--greenBg:#173b29
+}
+body{margin:0;padding:0;max-width:none;font:14px/1.5 "Malgun Gothic",sans-serif;color:var(--ink);background:var(--canvas);font-variant-numeric:tabular-nums}
+select,input,textarea{background:var(--surface);color:var(--ink);border:1px solid var(--control)}
+button,select,input{font:inherit;accent-color:var(--brand)}
+button:hover:not(:disabled){background:var(--hover);border-color:#9bbaca}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent)}
+.ico{width:19px;height:19px;flex:none;vertical-align:middle}
+#mast,.flex,.spread,.navbtn,.stat,.tool,.badge,.machine,.bar{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+#mast{background:var(--surface);color:var(--ink);padding:0 2.2vw;min-height:72px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-1px;white-space:nowrap}
+#menu{display:flex;gap:10px;flex:1}
+.navbtn{background:none;border:0;border-radius:0;min-height:72px;color:var(--muted);font-size:16px;font-weight:600;padding:0 16px;white-space:nowrap}
+#mast .navbtn:hover{background:var(--hover);color:var(--ink)}
+#mast .navbtn.active{background:var(--selection);color:var(--brand);box-shadow:inset 0 -3px var(--accent)}
+#person{background:var(--raised);color:var(--ink);padding:8px 10px;border:1px solid var(--control);border-radius:6px}
+#main{padding:24px 2.2vw 14px;max-width:2320px;margin:auto}
+h1,h2,h3{letter-spacing:-.6px;margin:0}
+h1{font-size:26px}h2{font-size:19px}
+small,.muted{color:var(--muted);font-size:13px}
+#heading{margin-bottom:18px}
+#heading .flex{gap:18px}
+.tool{background:var(--surface);border-color:var(--control);padding:9px 14px;font-weight:600}
+.primary{background:var(--accent);color:white;border-color:transparent}
+button.primary:hover:not(:disabled){background:#0067b8;color:white;border-color:transparent}
+.stats,.cards,.columns{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(5,1fr);margin-bottom:24px}
+.stat,.card,.panel,.tree,dialog{border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:0 2px 4px #142d4505}
+.stat{padding:18px 20px;text-align:left;gap:15px}
+.stat.active{border-color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone)}
+.stat span{font-size:15px;font-weight:600}
+.stat em{font-style:normal;font-size:28px;font-weight:bold;margin-left:auto}
+.stat .ico{width:42px;height:42px;padding:9px;border-radius:12px;color:var(--tone);background:var(--pale)}
+.s0{--tone:var(--green);--pale:var(--greenBg)}.s1{--tone:#ae6204;--pale:#fff1d5}.s2{--tone:#ca384a;--pale:#ffe8eb}.s3{--tone:var(--muted);--pale:var(--raised)}.s4{--tone:var(--brand);--pale:var(--selection)}
+.bar{margin:0 0 16px;flex-wrap:wrap;justify-content:space-between}
+.bar input,.bar select{background:var(--surface);color:var(--ink);padding:9px 12px;border:1px solid var(--control);border-radius:8px}
+.bar input{width:255px}
+.cards{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.card{position:relative;overflow:hidden;padding:13px;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 6px 16px #14365916;transform:translateY(-2px)}
+.badge{display:inline-flex;color:var(--tone);background:var(--pale);border-radius:6px;padding:4px 8px;font-weight:700;font-size:12px;gap:5px;white-space:nowrap}
+.badge:before,.dot:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tone)}
+.dot{white-space:nowrap;font-size:13px;color:var(--muted)}.dot:before{margin-right:6px}
+.machine{width:44px;height:44px;flex:none;border-radius:10px;background:var(--selection);color:var(--brand);justify-content:center}
+.machine .ico{width:31px;height:31px}
+.PPVT{color:var(--green);background:var(--greenBg)}.MTMV{color:var(--purple);background:var(--purpleBg)}
+.card .flex{margin:15px 0 6px;gap:8px}
+.tag{font:12px/1.5 Consolas,monospace;color:var(--muted);white-space:nowrap}
+.card .reading{margin-top:13px;font-size:12px;color:var(--muted)}
+.reading strong{color:var(--ink);font-size:18px;letter-spacing:-.4px}
+.spark{width:100%;height:44px;display:block;margin:5px 0 12px}
+.foot{padding-top:10px;border-top:1px solid var(--line)}
+.plain,.tree button,.mini{border:0;padding:0;background:none;color:var(--muted)}
+.plain:hover{color:var(--brand)}
+.columns{grid-template-columns:268px minmax(0,1fr);align-items:start}
+.panel{overflow:auto}.tree{padding:14px;max-height:calc(100vh - 190px);overflow:auto}
+.tree h3{margin:4px 8px 13px}.tree button{display:flex;align-items:center;width:100%;text-align:left;padding:7px;gap:9px;color:var(--ink)}
+.tree button.active,.tabs .active{background:var(--selection);color:var(--brand);font-weight:bold}
+.tree small{margin-left:auto}
+.tree details{margin-left:10px;border-left:1px solid var(--line);padding-left:6px}
+.tree summary{cursor:pointer;line-height:32px;font-weight:bold}
+#main th,dialog th{background:var(--raised);color:var(--ink)}
+#main td,#main th,dialog td,dialog th{text-align:left;padding:10px 13px;font-size:13px}
+#main th{height:46px}#main td{height:59px}
+#main tr:hover td{background:var(--hover)}
+#main input[role=switch]{appearance:none;vertical-align:middle;width:36px;height:21px;margin:0;border:0;padding:3px;border-radius:20px;background:#767676;cursor:pointer}
+#main input[role=switch]:checked{background:var(--accent)}
+#main input[role=switch]::before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .16s}
+#main input[role=switch]:checked::before{transform:translateX(15px)}
+#main input[role=switch]:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+#main .columns .mine :is(th,td):not(:is(:nth-child(4),:nth-child(5),:nth-child(8))){text-align:center}
+.columns .mine th:nth-child(8){width:32%}
+.columns .mine .currentCounts{white-space:normal}
+.columns .mine .countGroup{margin:2px 0;white-space:nowrap}
+.columns .mine .signalNames{max-width:126px}
+.columns .mine small{display:inline-block;margin-top:3px;color:var(--muted)}
+@media(min-width:701px){
+ .columns .tree,.columns .mine .panel{max-height:calc(100dvh - 222px)}
+}
+.plain{text-align:left;font-weight:bold;color:var(--ink);font-size:14px}
+.mini{padding:6px;border-radius:6px;color:var(--muted)}
+.mini:hover{color:var(--brand)}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tabs button{font-weight:600}
+.empty{padding:45px;text-align:center;grid-column:1/-1}
+dialog{padding:22px;width:min(1160px,96vw);max-height:94vh;color:var(--ink)}
+dialog::backdrop{background:#081d33a8}
+dialog section{margin:12px 0}
+dialog .spread{margin-bottom:14px}
+[hidden]{display:none!important}
+@media(max-width:1450px){.stat{padding:12px;gap:8px}.navbtn{padding:0 10px}.columns{grid-template-columns:220px minmax(0,1fr)}#main td,#main th{padding:8px}}
+@media(max-width:1100px){#mast{flex-wrap:wrap;gap:6px;padding:10px 2vw 0;justify-content:space-between}#menu{order:3;flex-basis:100%;overflow:auto}.navbtn{min-height:46px;font-size:14px}.stat .ico{display:none}.stat span{font-size:13px}.stat em{font-size:20px}.bar .flex,#heading,.tabs{flex-wrap:wrap}}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr);gap:5px}.columns{display:block}.tree{max-height:240px;overflow:auto;margin-bottom:10px}.bar input{width:185px}#heading .flex{flex-wrap:wrap}.cards{gap:8px}.brand{font-size:20px}.card .reading{flex-wrap:wrap}.tag{font-size:11px}.badge{padding:3px}.foot{flex-wrap:wrap}}
+#theme{display:flex;align-items:center;gap:6px;background:var(--raised);color:var(--muted);border:1px solid var(--control);border-radius:18px;font-size:13px;padding:6px 11px;margin-left:5px;letter-spacing:0}
+#theme:hover{background:var(--hover);color:var(--ink)}
+#theme .sun,#theme[aria-pressed=true] .moon{display:none}
+#theme[aria-pressed=true] .sun{display:block;color:#ffd581}
+@media(max-width:1250px){#theme span{display:none}#theme{padding:6px}}
+[data-theme=dark] .s1{--tone:#ffcc66;--pale:#483618}
+[data-theme=dark] .s2{--tone:#ff8c85;--pale:#492425}
+#mast{gap:clamp(12px,2vw,36px);border-bottom:1px solid var(--line)}
+#mast .account{margin-left:auto;white-space:nowrap;color:var(--muted);gap:14px}
+#clock{font:600 14px/1.3 Consolas,monospace;color:var(--ink);white-space:nowrap;padding-right:14px;border-right:1px solid var(--control)}
+#clock small{font:12px/1.4 "Malgun Gothic",sans-serif}
+@media(max-width:1250px){#menu{gap:3px}.navbtn{padding:0 8px}#clock .date{display:none}}
+@media(max-width:600px){#mast .account{width:100%;justify-content:space-between}#clock .date{display:inline}#mast #menu{min-width:100%}}
+@media(max-width:420px){#clock .date{display:none}}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#mast{flex:none}
+#main{width:100%;flex:1;overflow:auto;scrollbar-gutter:stable}
+@media(min-width:701px){.tree{position:sticky;top:0;max-height:calc(100dvh - 172px)}}
+.card .machine{display:flex;width:36px;height:36px}
+.card .machine .ico{width:27px}
+.card .tag{font:600 13px/1.6 Arial,sans-serif;color:var(--ink)}
+.card button.plain{display:block;border-radius:6px;font-weight:400}
+.card .trend{width:100%;margin:12px 0 9px}
+.card .reading{margin:0;gap:3px;flex-wrap:wrap}
+.card .spark{margin:4px 0}
+.card .foot{font-size:12px;gap:4px;color:var(--muted);flex-wrap:wrap}
+.card .foot button.plain{font-size:inherit;color:inherit;padding:3px 0}
+.card .foot button.plain:hover{text-decoration:underline;text-underline-offset:3px}
+.foot b{color:var(--ink);font-size:14px}
+.monitor-count.active{color:var(--tone)}
+button.plain.dot{padding:4px;font-size:13px}
+button.plain.dot:hover,.trend:hover .reading{color:var(--brand)}
+@media(max-height:550px){#mast{max-height:36vh;overflow:auto}}
+#main .mine :is(td,th){padding:6px 9px;height:40px}
+#main .mine td{height:49px}
+.mine .machine{width:33px;height:33px}
+.mine .machine .ico{width:25px}
+.mine .badge{padding:3px 6px;gap:4px}
+.mine .badge+.badge{margin-left:4px}
+@media(max-width:1450px){
+ #main .mine :is(td,th){padding:5px 6px}
+ .mine .badge{padding:3px 4px}
+}
+.mine .badge:before{display:none}
+.mine .tag,.mine small{font-size:12px}
+.mine .plain{font-size:13px;line-height:1.35}
+.mine .countGroup,.mine .signalNames{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.mine .countGroup+.countGroup{margin-left:9px}
+.mine .signalNames{flex-wrap:wrap;max-width:185px;gap:2px 8px}
+.mine .currentCounts .signalNames{max-width:140px}
+.mine .normalCount{font-size:12px;color:var(--muted);background:var(--raised,#eef2f5);padding:3px 6px;border-radius:6px}
+.mine .signalNames .plain{font-size:12px;color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted)}
+.mine .signalNames .plain:hover{color:var(--brand)}
+#trendWin:has(#actionPanel){width:min(1430px,97vw)}
+#trendBody:has(#actionPanel)>svg{max-height:41vh;display:block}
+#trendBody .actionHeader{margin:15px 0 8px;flex-wrap:wrap}
+#actionPanel .panel{max-height:30vh}
+#actionPanel :is(td,th){padding:8px 6px;font-size:12px}
+#actionPanel th{position:sticky;top:0;z-index:1}
+.mine .supported{color:var(--brand);font-weight:700}
+.mine .templateLink{display:flex;align-items:center;gap:6px}
+.mine .panel{max-height:calc(100dvh - 242px);min-height:190px}
+.mine th,.sensorTable th{position:sticky;top:0;z-index:1}
+#sensorWin{width:min(1440px,97vw);padding:18px}
+.sensorLayout{display:grid;grid-template-columns:42% minmax(0,1fr);gap:16px}
+.diagram,.sensorTable{border:1px solid var(--line);border-radius:12px;overflow:auto}
+.diagram{background:var(--raised,#f3f7fb);padding:14px;text-align:center;align-self:start}
+.diagram svg{width:100%;max-height:52vh;display:block}
+.diagram .pin{cursor:pointer}
+.pin circle,.sensorNo{fill:var(--surface,white);stroke:var(--brand);stroke-width:2;color:var(--brand)}
+.pin text{fill:var(--brand);font:bold 15px Arial}
+.pin:is(:hover,:focus,.chosen) circle,.sensorNo.chosen{fill:var(--brand);background:var(--brand);color:var(--surface,white)}
+.pin:is(:hover,:focus,.chosen) text{fill:var(--surface,white)}
+.sensorTable{max-height:72vh}
+#sensorWin :is(td,th){padding:5px 8px;font-size:13px}
+#sensorWin tr.chosen td{background:var(--pale)}
+.sensorNo{border-radius:50%;width:27px;height:27px;border:1px solid var(--brand);padding:0;background:transparent;font-weight:bold}
+.diagram p{text-align:left;line-height:1.65;margin:12px 0 0;word-break:keep-all}
+#modelWin{width:min(1540px,98vw);padding:18px}
+#modelBody .spread,#modelBody .flex{flex-wrap:wrap}
+#modelBody .panel{max-height:62vh}
+#modelBody .modelEvents :is(td,th){padding:8px 6px;font-size:12px}
+.trendStats{display:flex;gap:24px;flex-wrap:wrap;padding:12px;background:var(--raised,#eff5fa);border-radius:9px}
+#modelBody [role=tablist]{display:flex;white-space:nowrap}
+#modelBody .modelTools small{font-size:12px}
+#modelBody th{position:sticky;top:0;z-index:2}
+#modelBody :is(td,th){padding:7px 9px;text-align:left}
+#modelBody .plain{color:var(--brand);font-size:13px}
+#modelBody .readingValue{color:var(--tone);font-weight:bold}
+#modelBody .s0{--tone:var(--green)}
+
+#modelBody .readingValue span{font-size:11px;margin-left:6px}
+#modelBody .modelTools{margin:0 0 10px;gap:6px}
+.modelTools button{padding:5px 10px}
+.limits{display:grid;grid-template-columns:repeat(6,minmax(45px,1fr));gap:4px;text-align:center;font-size:12px}
+.limits b{font-size:11px}
+.limits .hit{background:var(--pale);color:var(--tone);border-radius:4px;font-weight:bold}
+.gauge{position:relative;display:flex;min-width:145px;height:10px;gap:0;margin:8px 5px 3px}
+.gauge span:first-child{border-radius:3px 0 0 3px}.gauge span:last-of-type{border-radius:0 3px 3px}
+.gauge i{position:absolute;top:-8px;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid var(--ink)}
+.gauge i:after{content:"";position:absolute;left:-1px;top:1px;width:2px;height:10px;background:var(--ink);box-shadow:0 0 0 1px white}
+#modelBody tbody tr:hover{background:var(--raised,#f3f7fb)}
+#modelBody .offline{color:var(--muted);font-size:12px}
+@media(max-width:1350px){#modelBody :is(td,th){padding:6px;font-size:12px}#modelBody .tag{font-size:11px}}
+@media(max-width:1000px){.sensorLayout{grid-template-columns:100%}.diagram svg{max-height:34vh}.sensorTable{max-height:48vh}}
+.sensorTable .panel{overflow:visible;border:0}
+button.plain.ref{font:inherit;color:var(--brand);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 32%,transparent);text-underline-offset:3px}
+button.plain.ref:hover{text-decoration-color:currentColor}
+#modelBody .tag button{font:inherit}
+#modelBody .limits b,#noticeWin .limits b{border-bottom:4px solid var(--band);padding:2px 0}
+#modelBody .noticeBtn{padding:4px 8px;font-size:12px;color:var(--brand);font-weight:bold}
+#modelBody .modelTools{border-bottom:1px solid var(--line);padding-bottom:6px}
+#modelBody .modelTools [role=tab]{padding:8px 12px;margin-bottom:-7px;color:var(--muted)}
+.modelEvents :is(select,textarea){font:inherit;color:var(--ink);background:var(--surface,white);padding:7px;border:1px solid var(--line);border-radius:6px}
+.modelEvents .actionNote{width:23%;min-width:175px;max-width:440px;white-space:pre-wrap;overflow-wrap:anywhere}
+.modelEvents .entryStatus{display:block;margin-bottom:4px;font-size:12px}.entryStatus.saved{color:var(--brand);font-weight:bold}
+.modelEvents textarea{display:block;width:100%;resize:vertical}
+.modelEvents .empty{text-align:center;padding:42px;color:var(--muted)}
+.modelEvents .primary{padding:7px 13px}
+#modelBody .modelTools .currentTab{border-bottom:3px solid var(--brand);padding:8px 12px;color:var(--brand);margin-bottom:-7px}
+.modelTools small{margin-left:auto}
+#noticeWin{width:min(700px,96vw)}
+#noticeWin .limits{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+#noticeWin .limits b{display:block}
+#noticeWin input,#noticeWin textarea{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;width:100%;color:var(--ink);background:var(--surface,white)}
+#noticeWin textarea{margin:5px 0 12px;resize:vertical}
+#noticeWin input{appearance:textfield;text-align:center}
+#noticeWin input::-webkit-inner-spin-button{appearance:none}
+
+@media(max-width:620px){#noticeWin .limits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ledgerControls,.ledgerTop,.ledgerMeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ledgerControls{border:1px solid var(--line);padding:10px 14px;border-radius:10px;background:var(--surface,white)}
+.ledgerControls :is(input,button){font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+.ledgerControls [data-action],.ledgerTop small,#printedAt{margin-left:auto}
+.ledgerTop{gap:20px}
+.ledgerMeta{font-size:13px;color:var(--muted)}
+.alertList .panel{max-height:calc(100dvh - 355px);min-height:220px}
+.alertList th{position:sticky;top:0;z-index:1}
+#main .alertList :is(td,th){padding:7px 9px;font-size:13px}
+#main .alertList .recordNote{white-space:pre-wrap;overflow-wrap:anywhere;min-width:130px;max-width:265px}
+.alertList .tag,.alertList .plain,.alertList small{font-size:12px}
+#contextMenu{position:fixed;inset:auto;margin:0;width:192px;max-height:calc(100dvh - 16px);padding:5px;box-shadow:0 10px 34px #071d393b}
+#contextMenu::backdrop{background:transparent}
+#contextMenu button{display:block;width:100%;padding:10px 14px;text-align:left;border:none;background:transparent;color:var(--ink);font-size:14px}
+#contextMenu button:first-child{font-weight:700;color:var(--brand)}
+#contextMenu button:is(:hover,:focus){background:color-mix(in srgb,var(--brand) 13%,transparent);outline:none}
+#signalInfo{width:min(470px,94vw)}
+#signalDetails{display:grid;grid-template-columns:105px 1fr;margin:18px 0 0}
+#signalDetails :is(dt,dd){padding:12px 0;border-top:1px solid var(--line);margin:0;overflow-wrap:anywhere}
+#signalDetails dt{color:var(--muted)}
+#sapToast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#323232;color:white;padding:14px 22px;border-radius:10px;box-shadow:0 6px 24px #071d3933;z-index:100;pointer-events:none}
+#noticeWin .panel{max-height:35vh;margin:10px 0}
+#noticeWin :is(td,th){padding:6px 10px;font-size:13px}
+#noticeWin th{position:sticky;top:0}
+#noticeWin td input{min-width:78px;max-width:105px}
+#noticeWin h3{margin-top:16px}
+#noticeWin .flex,.curveTools{justify-content:flex-end}
+#noticeWin :is(.requestReason,#lastResult){white-space:pre-wrap;overflow-wrap:anywhere}
+#noticeWin [role=alert]{color:#c43838}
+[data-theme=dark] #noticeWin [role=alert]{color:#ff8c85}
+#adminPanel select,.curveTools button{padding:5px 10px;border-radius:6px}
+#adminPanel .panel{max-height:calc(100dvh - 290px)}
+@media(min-width:1101px) and (max-width:1400px){
+ #mast:has([data-view="4"]) .navbtn{padding:0 7px;font-size:14px}
+ #mast:has([data-view="4"]) .date{display:none}
+}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+ body:has(#ledger) :is(#mast,#heading,.tabs,.ledgerControls,dialog){display:none!important}
+ html:has(#ledger),body:has(#ledger),body:has(#ledger) #main,#ledger .panel{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;max-width:none!important;padding:0!important;margin:0!important}
+ #ledger *,body:has(#ledger){background:white!important;color:black!important;box-shadow:none!important}
+ #ledger table{table-layout:fixed}
+ #ledger thead{display:table-header-group}
+ #ledger tr{break-inside:avoid}
+ #main #ledger :is(td,th,small,button,span){font-size:9pt!important;line-height:1.4!important;white-space:normal;overflow-wrap:anywhere;min-width:0;position:static}
+ #main #ledger :is(td,th){padding:3pt;height:auto;border:1px solid #aaa}
+ #ledger th:nth-last-child(2){width:16%}
+ #ledger th:nth-child(3){width:13%}
+ #ledger button{padding:0;text-decoration:none}
+}
+</style>
+<div id="mast"><div class="brand flex"><svg width="39" height="39" viewBox="0 0 40 40" fill="none"><rect x="1" y="1" width="38" height="38" rx="12" fill="var(--accent)"/><path d="M7 24h7l5-13 4 18 4-11 2 6h5" stroke="white" stroke-linejoin="round" stroke-width="3"/></svg>my 발전소<button id="theme" aria-label="어두운 테마" aria-pressed="false">
+<svg class="ico moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+<svg class="ico sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg><span>테마</span></button></div>
+<script>
+const themeButton=document.getElementById('theme');
+function applyTheme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  themeButton.setAttribute('aria-pressed',String(dark));
+  themeButton.title=dark?'밝은 테마로 전환':'어두운 테마로 전환';
+}
+let initialDark=false;
+try{initialDark=localStorage.getItem('myBaljeonso.theme')==='dark'}catch{}
+applyTheme(initialDark);
+themeButton.onclick=()=>{
+  applyTheme(document.documentElement.dataset.theme!=='dark');
+  try{localStorage.setItem('myBaljeonso.theme',document.documentElement.dataset.theme)}catch{}
+};
+</script>
+<div id="menu"></div><div class="account flex"><time id="clock" title="한국 표준시"></time><label class="flex">사용자<select id="person"><option>김도윤</option><option>이서연</option><option>관리자</option></select></label></div></div>
+<main id="main"><div id="heading" class="spread"></div><div id="workspace"></div>
+<script>
+const day=86400000;
+function startOfWindow(end){
+  const date=new Date(end*day), y=date.getUTCFullYear(), m=date.getUTCMonth()-3;
+  const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  if(new Date((end+1)*day).getUTCDate()===1)return Date.UTC(y,m+1,1)/day;
+  return Date.UTC(y,m,Math.min(last,date.getUTCDate()))/day+1;
+}
+function average(samples,unit){
+  const valid=samples.filter(s=>s.quality==='GOOD'&&s.unit===unit&&Number.isFinite(s.value));
+  return valid.length?valid.reduce((a,s)=>a+s.value,0)/valid.length:null;
+}
+function reasons(r,count){
+  return [r!==null&&r>=.09?'경향 이상':'',count>=30?'상시감시 누적':''].filter(Boolean);
+}
+function report(days,end){
+  const points=[];
+  let simple=0,engineering=0;
+  const start=startOfWindow(end);
+  for(let date=start;date<=end;date++){
+    const record=days.get(date);
+    if(!record)continue;
+    if(record.evaluation==='단순')simple++;
+    if(record.evaluation==='엔지니어링')engineering++;
+    if(Number.isFinite(record.mean))points.push([date-start,record.mean]);
+  }
+  const n=points.length;
+  let slope=null,r=null,intercept=null;
+  if(n>=2){
+    const mx=points.reduce((s,p)=>s+p[0],0)/n;
+    const my=points.reduce((s,p)=>s+p[1],0)/n;
+    let xx=0,yy=0,xy=0;
+    for(const [x,y] of points){xx+=(x-mx)**2;yy+=(y-my)**2;xy+=(x-mx)*(y-my)}
+    slope=xy/xx;
+    intercept=my-slope*mx;
+    if(yy&&points.some(p=>p[1]!==points[0][1]))r=Math.min(1,xy**2/(xx*yy));
+  }
+  const count=simple+engineering;
+  return {n,r,slope,intercept,points,simple,engineering,count,flags:reasons(r,count)};
+}
+// 동일한 날짜에는 항상 같은 가상 계측값과 일일 평가를 사용한다.
+const pump='2135-431-PPHC-01';
+const signals=[[pump,'전단 압력','kPa(g)',1],[pump,'후단 압력','kPa(g)',2],
+  [pump,'수평 진동','mm/s RMS',13],['2135-431-PPVT-02','전단 압력','kPa(g)',1]];
+function demo(signal,end){
+  const days=new Map(),unit=signal[2];
+  for(let d=startOfWindow(end);d<=end;d++){
+    const wave=Math.sin(d*2.3), drift=(d%365)-182;
+    const value=signal[0]!==pump?110+wave:signal[3]===1?125+drift*.08+wave:
+      signal[3]===2?680+30*Math.cos(d*Math.PI):2.9+drift*.008+wave*.12;
+    const spike=signal[3]===13&&d%3===0;
+    const values=spike?[5.2,value]:[value,value];
+    const mean=average(values.map(value=>({value,quality:'GOOD',unit})),unit);
+    const evaluation=spike?'단순':signal[3]===2&&value>700?'엔지니어링':null;
+    days.set(d,{mean,evaluation});
+  }
+  return days;
+}
+const el=id=>document.getElementById(id);
+const latest=()=>Math.floor((Date.now()+9*3600000)/day)-1;
+const iso=d=>new Date(d*day).toISOString().slice(0,10);
+function deviceLink(id,date,modelTab,label=id){
+ return `<button type="button" class="plain ref" data-action="model" data-device="${id}" ${date!=null?`data-date="${date}" data-model-tab="${modelTab}"`:''}>${label}</button>`;
+}
+</script>
+</main><section id="perfPanel" role="tabpanel" aria-labelledby="perfTab" hidden>
+<div class="spread"><label>조회 기간　<select id="span"><option value="730">최근 2년</option><option value="365">최근 1년</option></select></label>
+<small>운전점이나 컬러바를 클릭하세요. 컬러바에서 방향키로 하루씩 이동할 수 있습니다.</small>
+<strong id="perfDate" aria-live="polite"></strong></div>
+<div id="plot"></div></section>
+<script>
+
+const units={pump:{1:'kPa(g)',2:'kPa(g)',3:'m³/h',4:'rpm',5:'kW'},motor:{7:'kW',8:'rpm',9:'Hz'}};
+const metrics={head:'양정',eff:'효율',slip:'슬립률'};
+function fixture(tag,values,design){
+  const motor=tag.includes('MTMV'), id='2135-431-'+tag;
+  const samples={};
+  for(const [k,value] of Object.entries(values)){
+    samples[k]={tagName:'DEMO_'+id.replaceAll('-','_')+'_S'+k,value,unit:units[motor?'motor':'pump'][k],quality:'GOOD'};
+  }
+  return {id,motor,samples,design};
+}
+const models=[
+  fixture('PPHC-04',{1:120,2:620,3:180,4:1780,5:32},
+    {rpm:1780,rho:1000,inlet:.2,outlet:.2,dz:0,head:[[60,64],[100,62],[150,57],[210,49],[250,40]],eff:[[60,46],[100,67],[150,81],[210,83],[250,73]]}),
+  fixture('PPVT-02',{1:110,2:540,3:130,4:1760},
+    {rpm:1760,rho:1000,inlet:.2,outlet:.18,dz:2,head:[[40,56],[100,52],[160,45],[210,34]],eff:[[40,50],[130,82],[210,64]]}),
+  fixture('MTMV-03',{7:40,8:1764,9:60},{poles:4,hz:60,slip:[[10,.5],[30,1.3],[50,2.3],[60,3.1]]}),
+  fixture('PPHC-01',{1:125,2:640})
+];
+function requiredFor(model,key){return model.motor?[7,8,9]:key==="eff"?[1,2,3,4,5]:[1,2,3,4]}
+function evaluate(model,key){
+  const d=model.design,points=d?.[key],v={};
+  if(!points)return '설계 곡선 미등록';
+  if(!Array.isArray(points)||points.length<2||!points.every((p,i)=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&(!i||p[0]>points[i-1][0])))return '설계점 오류';
+  const required=requiredFor(model,key);
+  for(const k of required){
+    const s=model.samples[k];
+    if(!s?.tagName)return k===5?'축동력 미연결':k+'번 미연결';
+    if(s.quality!=='GOOD'||s.unit!==units[model.motor?'motor':'pump'][k]||!Number.isFinite(s.value))return k+'번 계측값 확인 필요';
+    v[k]=s.value;
+  }
+  const positive=n=>Number.isFinite(n)&&n>0;
+  let x,y;
+  if(model.motor){
+    if(!Number.isInteger(d.poles)||d.poles<=0||d.poles%2||!positive(d.hz)||v[9]!==d.hz||v[8]<=0)return '극수·주파수·속도 확인 필요';
+    const ns=120*v[9]/d.poles;
+    x=v[7];y=100*(ns-v[8])/ns;
+  }else{
+    if(![d.rho,d.inlet,d.outlet,d.rpm].every(positive)||!Number.isFinite(d.dz))return '설계 조건 미비';
+    if(v[4]!==d.rpm)return '기준 회전속도 불일치';
+    if(key==='eff'&&v[5]<=0)return '축동력 확인 필요';
+    x=v[3];
+    const q=x/3600,g=9.80665,speed=D=>4*q/(Math.PI*D**2);
+    const h=1000*(v[2]-v[1])/(d.rho*g)+(speed(d.outlet)**2-speed(d.inlet)**2)/(2*g)+d.dz;
+    y=key==='eff'?d.rho*g*q*h/(10*v[5]):h;
+  }
+  if(!Number.isFinite(y)||x<points[0][0]||x>points.at(-1)[0])return '비교 범위 밖';
+  const i=points.findIndex((p,i)=>i>0&&p[0]>=x),[a,b]=points[i-1],[c,f]=points[i];
+  return {points,x,y,ref:b+(f-b)*(x-a)/(c-a)};
+}
+const endDay=Date.UTC(2026,11,16)/day;
+function demoValues(m,date,h){
+  const i=date-endDay+729,t=i/729;
+  const load=Math.sin(i*.19)+.42*Math.cos(i*.057)+.1*Math.sin(h*Math.PI/12);
+  if(m.motor){
+    const power=35+14*load;
+    return {7:power,8:1800-18*(.043*power+.38*t+.065*Math.cos(i)),9:60};
+  }
+  const vertical=m.id.includes('PPVT');
+  const flow=(vertical?124:162)+36*load;
+  const head=(vertical?52-.115*(flow-100):56-.135*(flow-155)-.00055*(flow-155)**2)-4*t+.55*Math.sin(i);
+  const eta=.83-.000014*(flow-180)**2-.075*t+.009*Math.cos(i);
+  const inlet=m.samples[1].value+Math.sin(h);
+  return {1:inlet,2:inlet+9.80665*(head-m.design.dz),3:flow,4:m.samples[4].value,5:9.80665*head*flow/3600/eta};
+}
+function hourly(m,date,h){
+  const values=demoValues(m,date,h),row={};
+  for(const k in m.samples)row[k]={...m.samples[k],timestamp:date*24+h,value:values[k]};
+  return row;
+}
+function dailyPoint(m,key,date,read=hourly){
+  const ids=requiredFor(m,key),sum={};
+  let n=0;
+  for(let h=0;h<24;h++){
+    const row=read(m,date,h);
+    if(!row||!ids.every(k=>{
+      const s=row[k];
+      return s?.tagName&&s.timestamp===date*24+h&&s.quality==='GOOD'&&
+        s.unit===units[m.motor?'motor':'pump'][k]&&Number.isFinite(s.value);
+    }))continue;
+    for(const k of ids)sum[k]=(sum[k]??0)+row[k].value;
+    n++;
+  }
+  if(!n)return '유효 표본 없음';
+  const samples={};
+  for(const k of ids)samples[k]={...m.samples[k],value:sum[k]/n};
+  const result=evaluate({...m,samples},key);
+  return typeof result==='string'?result:{...result,date};
+}
+function historyFor(m,key,start){
+  if(!m.design?.[key])return '설계 곡선 미등록';
+  for(const k of requiredFor(m,key))if(!m.samples[k]?.tagName)return k===5?'축동력 미연결':k+'번 미연결';
+  const series=[];
+  let reason;
+  for(let date=start;date<=endDay;date++){
+    const p=dailyPoint(m,key,date);
+    if(typeof p==='string')reason=p;
+    else series.push(p);
+  }
+  return series.length?series:reason;
+}
+const palette=['#46339b','#236bc0','#009d98','#df9c15','#c53720'];
+function tint(t){
+  const u=t*4,i=Math.min(3,Math.floor(u));
+  const channel=(j,k)=>parseInt(palette[j].slice(k,k+2),16);
+  return 'rgb('+[1,3,5].map(k=>Math.round(channel(i,k)*(1-u+i)+channel(i+1,k)*(u-i))).join(',')+')';
+}
+function chart(key,series,start){
+ const box=document.createElement('div');
+ box.className='performanceChart';
+ box.dataset.metric=key;
+ el('charts').append(box);
+ if(typeof series==='string'){
+  box.innerHTML=`<h3>${metrics[key]}</h3><div class="unavailable">평가 불가 · ${series}</div>`;
+  return;
+ }
+ const points=series[0].points;
+ const axis=key==='slip'?'입력 유효전력 (kW)':'유량 (m³/h)',u=key==='head'?'m':'%';
+ const ys=points.map(p=>p[1]).concat(series.map(p=>p.y));
+ const lo=Math.min(...ys)-.1,hi=Math.max(...ys)+.1;
+ const X=t=>80+580*(t-points[0][0])/(points.at(-1)[0]-points[0][0]);
+ const Y=t=>250-180*(t-lo)/(hi-lo);
+ const color=p=>tint((p.date-start)/(endDay-start));
+ box.innerHTML=`<svg viewBox="0 0 740 315" width="100%" aria-label="${metrics[key]} 일평균 운전점과 설계 곡선" fill="currentColor" font-size="16">
+ <text x="20" y="32" font-size="20" font-weight="bold">${metrics[key]} (${u})</text><text x="704" y="32" text-anchor="end">━ 설계 곡선　·　운전점 ${series.length}일</text>
+ ${Array.from({length:5},(_,i)=>`<path d="M80 ${250-i*45}h580" stroke="var(--line)"/><text x="68" y="${255-i*45}" text-anchor="end">${(lo+(hi-lo)*i/4).toFixed(2)}</text>`).join('')}
+ ${points.map(p=>`<text x="${X(p[0])}" y="275" text-anchor="middle">${p[0]}</text>`).join('')}
+ ${series.map(p=>`<circle data-day="${p.date}" cx="${X(p.x)}" cy="${Y(p.y)}" r="3.3" fill="${color(p)}" style="cursor:pointer"><title>${iso(p.date)} · ${p.y.toFixed(2)} ${u}</title></circle>`).join('')}
+ <polyline pointer-events="none" points="${points.map(([a,b])=>X(a)+','+Y(b)).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+ <circle class="focusPoint" pointer-events="none" r="8" stroke="var(--ink)" stroke-width="2.5"/>
+ <text x="370" y="303" text-anchor="middle">${axis}</text></svg><div class="performanceReading"></div>`;
+ const byDate=new Map(series.map(p=>[p.date,p]));
+ const focus=box.querySelector('.focusPoint'),reading=box.querySelector('.performanceReading');
+ return date=>{
+  const p=byDate.get(date);
+  focus.style.display=p?'':'none';
+  if(!p){reading.textContent='선택일에 유효한 운전점이 없습니다.';return}
+  const delta=p.y-p.ref;
+  reading.innerHTML=`${key==='slip'?'전력':'유량'} ${p.x.toFixed(1)} ${key==='slip'?'kW':'m³/h'}　설계 ${p.ref.toFixed(2)} ${u}　일평균 <b>${p.y.toFixed(2)} ${u}</b>　편차 <strong>${delta>0?'+':''}${delta.toFixed(2)} ${u==='%'?'%p':u}</strong>`;
+  for(const [k,v] of Object.entries({cx:X(p.x),cy:Y(p.y),fill:color(p)}))focus.setAttribute(k,v);
+  focus.dataset.date=iso(date);
+ };
+}
+function showPerformance(model){
+ const start=endDay-Number(el('span').value)+1,days=endDay-start;
+ const keys=model.motor?['slip']:['head','eff'];
+ el('plot').innerHTML=`<div id="charts"></div>
+ <div class="dateLegend"><div id="dateBar" tabindex="0" role="slider" aria-label="운전점 날짜 선택" aria-valuemin="0" aria-valuemax="${days}" style="background:linear-gradient(to right,${palette.join(',')})"><i></i></div>
+ <small class="spread">${[start,Math.round(start+days/2),endDay].map(d=>'<span>'+iso(d)+'</span>').join('')}</small></div>`;
+ const updates=keys.map(key=>{
+  const series=historyFor(model,key,start);
+  const update=chart(key,series,start);
+  const box=el('charts').lastElementChild;
+  const tools=document.createElement('div');
+  tools.className='flex curveTools';
+  tools.innerHTML=`<button>시험 데이터</button>${isAdmin()?'':`<button class="noticeBtn">${noticeLabel(curveKey(model,key))}</button>`}`;
+  tools.firstElementChild.onclick=()=>curveTable(model,key,series);
+  if(!isAdmin())tools.lastElementChild.onclick=()=>curveNotice(model,key);
+  box.prepend(tools);
+  return update;
+ }).filter(Boolean);
+ const bar=el('dateBar');
+ if(!updates.length){bar.parentElement.hidden=true;el('perfDate').textContent='평가 불가';return}
+ let selected=endDay;
+ function selectDay(date){
+  selected=Math.min(endDay,Math.max(start,date));
+  el('perfDate').textContent=iso(selected);
+  bar.setAttribute('aria-valuenow',selected-start);
+  bar.setAttribute('aria-valuetext',iso(selected));
+  bar.firstChild.style.left=100*(selected-start)/days+'%';
+  updates.forEach(update=>update(selected));
+ }
+ bar.onclick=e=>{
+  const rect=bar.getBoundingClientRect();
+  const x=e.clientX-rect.left;
+  selectDay(x<=2?start:x>=rect.width-2?endDay:start+Math.round(days*x/rect.width));
+ };
+ bar.onkeydown=e=>{
+  const dates={Home:start,End:endDay,ArrowLeft:selected-1,ArrowRight:selected+1};
+  if(Object.hasOwn(dates,e.key)){e.preventDefault();selectDay(dates[e.key])}
+ };
+ el('charts').onclick=e=>{if(e.target.dataset.day)selectDay(+e.target.dataset.day)};
+ selectDay(endDay);
+}
+</script>
+<style>
+#modelBody .modelTools #perfTab{margin-inline-start:clamp(20px,3vw,48px)}
+#modelBody .modelTools .optionalTab{color:color-mix(in srgb,var(--muted) 78%,transparent)}
+#modelBody .modelTools .optionalTab.currentTab{color:color-mix(in srgb,var(--brand) 82%,transparent)}
+#modelBody .modelTools [role=tab]:disabled{opacity:.7;cursor:not-allowed}
+#modelBody [role=tablist]{max-width:100%;flex-wrap:wrap}
+#perfPanel,#apr{overflow:auto;max-height:62vh;padding:6px 10px 14px;margin:0;border:0}
+#perfPanel .spread{flex-wrap:wrap}
+#perfPanel select{padding:5px 10px;border:1px solid var(--line);border-radius:6px}
+#perfDate{color:var(--brand);font-size:17px}
+#charts{display:flex;gap:12px;margin-top:10px}
+.performanceChart{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}
+.performanceChart svg{display:block;max-height:38vh}
+.performanceReading{padding:9px 5px;border-radius:6px;text-align:center;font-size:13px;background:var(--raised,#eff5fa)}
+.unavailable{display:grid;place-items:center;height:75%;color:var(--muted);padding:24px}
+.dateLegend{margin:28px 20px 0}
+#dateBar{position:relative;height:17px;cursor:crosshair;border-radius:5px;margin-bottom:6px}
+#dateBar i{position:absolute;top:-15px;transform:translateX(-50%);border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid var(--ink);pointer-events:none}
+#dateBar i:after{content:"";position:absolute;left:-1px;top:2px;width:2px;height:19px;background:var(--ink);box-shadow:0 0 0 1px white}
+@media(max-width:800px){#charts{flex-direction:column}.dateLegend{position:sticky;bottom:0;background:var(--surface,white);padding-top:20px;margin:0 10px}}
+
+#apr{font-size:13px;padding:2px 4px 6px}
+#aprForm,.aprChecks,.aprPeriods,.aprRange,#aprProgress,#aprLegend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#aprForm{align-items:stretch;flex-direction:column;gap:6px}
+.aprChecks label,.aprRange{display:flex;align-items:center;gap:5px}
+.aprChecks label{cursor:pointer;padding:4px 7px;border:1px solid var(--line);border-radius:6px}
+.aprChecks label:has(:checked){background:var(--pale);color:var(--tone);border-color:var(--tone)}
+.aprChecks input{margin:0}
+.aprChecks small,#aprLegend small{margin-left:auto;font-size:12px}
+.aprPeriods{justify-content:space-between}
+.aprRange input{font:inherit;color:inherit;border:1px solid var(--line);padding:5px;border-radius:5px;min-width:0}
+#aprRun{padding:7px 15px}
+#aprProgress{margin-top:6px;background:var(--raised,#eef4f8);border-radius:6px;padding:6px 10px;font-size:12px}
+#aprProgress progress{accent-color:var(--brand);width:100px;height:10px}
+#aprStats{margin-left:auto}
+#aprLegend{margin:8px 0;font-size:12px}
+#aprDay{width:clamp(100px,18vw,280px);cursor:pointer;margin:0}
+#aprResult{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.aprChart{border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.aprChart svg{width:100%;display:block;height:clamp(125px,20vh,225px);cursor:crosshair}
+.aprChart h3{font-size:15px}
+.aprChart small,.aprDetail,.aprMetrics{font-size:12px}
+.aprDetail,.aprMetrics{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.aprMetrics{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;color:var(--muted)}
+.aprPrediction{color:var(--purple)}
+
+#aprError{color:var(--tone)}
+@media(max-width:1050px){#aprResult{grid-template-columns:1fr}.aprChecks small,#aprStats{margin-left:0}}
+</style>
+<section id="apr" role="tabpanel" aria-labelledby="aprTab" hidden>
+<form id="aprForm">
+ <div class="aprChecks s0" role="group" aria-label="외부신호"><b>외부신호</b>
+  <label><input type="checkbox" name="external" value="sea" checked>해수온도</label>
+  <label><input type="checkbox" name="external" value="reactor" checked>원자로 출력</label>
+  <label><input type="checkbox" name="external" value="turbine" checked>터빈 출력</label>
+  <label><input type="checkbox" name="external" value="avg" checked>T_avg</label>
+  <label><input type="checkbox" name="external" value="steam" checked>MS 유량</label>
+  <small>가상 데이터 · 2024-12-17 ~ 2026-12-16 · 매시 KST</small>
+ </div>
+ <div class="aprPeriods">
+  <div class="aprRange"><b>학습구간</b><input id="aprA" aria-label="학습 시작" type="date" value="2025-11-01" required>~<input id="aprB" aria-label="학습 종료" type="date" value="2026-10-31" required><small>최소 60일 · 후반 15% 시험</small></div>
+  <div class="aprRange"><b>예측구간</b><input id="aprC" aria-label="예측 시작" type="date" value="2026-11-01" required>~<input id="aprD" aria-label="예측 종료" type="date" value="2026-12-16" required></div>
+  <button class="tool primary" id="aprRun">일괄 학습 및 예측</button>
+ </div>
+</form>
+<div id="aprProgress" role="status"><progress id="aprMeter" max="4" value="0" aria-label="APR 진행률"></progress><b id="aprPhase"></b><span class="s2" id="aprError"></span><span id="aprStats"></span></div>
+<div id="aprLegend" hidden><b id="aprDate"></b><input id="aprDay" type="range" aria-label="공통 예측일">
+ <strong>━ 실측</strong><b class="aprPrediction">┄ 예측</b><span>음영 ±2σ</span><span class="s2" style="color:var(--tone)">● 범위 이탈</span><small>일평균 · 시험 포함률은 별도 시험 기간 기준</small></div>
+<div id="aprResult"></div>
+</section>
+<script>
+const normalFlags=new Map((`
+2135-431-PPHC-01 2135-431-PPVT-02 2135-431-MTMV-03
+2135-431-PPHC-04 2135-432-PPVT-01 2135-432-MTMV-02
+2135-432-PPHC-03 2135-432-PPVT-04 2135-432-MTMV-05
+2135-433-MTMV-01 2135-433-PPHC-02 2135-433-PPVT-03
+2135-433-MTMV-04 2135-441-PPHC-01 2135-441-PPVT-02
+2135-441-MTMV-03 2135-441-PPHC-04 2135-441-PPVT-05
+2135-442-PPVT-01 2135-442-MTMV-02 2135-442-PPHC-03
+2135-442-PPVT-04 2135-451-MTMV-01 2135-451-PPHC-02
+2135-451-PPVT-03 2135-451-MTMV-04 2135-451-PPHC-05
+2136-431-PPVT-01 2136-431-MTMV-02 2136-431-PPHC-03
+2136-431-PPVT-04 2136-432-MTMV-01 2136-432-PPHC-02
+2136-432-PPVT-03 2136-432-MTMV-04 2136-432-PPHC-05
+2136-433-PPHC-01 2136-433-PPVT-02 2136-433-MTMV-03
+2136-433-PPHC-04 2136-441-PPVT-01 2136-441-MTMV-02
+2136-441-PPHC-03 2136-441-PPVT-04 2136-441-MTMV-05
+2136-442-MTMV-01 2136-442-PPHC-02 2136-442-PPVT-03
+2136-442-MTMV-04 2136-451-PPHC-01 2136-451-PPVT-02
+2136-451-MTMV-03 2136-451-PPHC-04 2136-451-PPVT-05
+`).trim().split(/\s+/).map((id,i)=>[id,{
+  tag:'DEMO_'+id.replaceAll('-','_')+'_NORMAL_RUN',
+  read:(date,h)=>(date*24+h+i*37)%113<9?0:1
+}]));
+const aprDates=['aprA','aprB','aprC','aprD'].map(el);
+for(const input of aprDates){input.min=iso(endDay-729);input.max=iso(endDay)}
+const aprOutputs=[{number:3,name:'유량'},{number:1,name:'전단 압력'},{number:2,name:'후단 압력'}];
+function aprRequest(id,external,[a,b,c,d]){
+  if(!external.length)throw Error('외부신호를 하나 이상 선택하세요.');
+  if(![a,b,c,d].every(Number.isInteger)||a<endDay-729||d>endDay||a>b||c>d||b>=c)
+    throw Error('날짜 범위를 확인하세요. 예측은 학습 종료 다음 날부터 가능합니다.');
+  if(b-a+1<60)throw Error('학습구간은 최소 60일이 필요합니다.');
+  if(!models.slice(0,2).some(m=>m.id===id))throw Error('APR 미지원 설비입니다.');
+  const vertical=id===models[1].id,flag=normalFlags.get(id);
+  function sample(date,h){
+    const t=date-endDay+h/24;
+    const sea=16+9*Math.cos(t*2*Math.PI/365)+Math.sin(t*.68);
+    const reactor=89+7*Math.sin(t*.19)+3*Math.cos(t*.035);
+    const turbine=reactor*10-1.4*(sea-16)+12*Math.cos(.61*t);
+    const avg=297+.19*(reactor-90)+1.1*Math.sin(.23*t);
+    const steam=55*reactor+92*Math.sin(.45*t);
+    const variables={sea,reactor,turbine,avg,steam};
+    const noise=Math.sin(t*2.7+.2)+.65*Math.cos(t*1.66);
+    const drift=Math.max(0,date-endDay+10)/10;
+    const measured={
+      1:(vertical?110:125)+.4*(sea-16)+1.2*(avg-297)-.4*(reactor-90)+noise-8*drift,
+      2:(vertical?550:640)-.7*(sea-16)+.27*(turbine-900)+.02*(steam-4950)+3*noise-32*drift,
+      3:(vertical?125:170)+.04*(steam-4950)+.08*(turbine-900)+.4*(avg-297)+2*noise-18*drift
+    };
+    return {date,flag:flag.read(date,h),quality:'GOOD',x:external.map(key=>variables[key]),y:aprOutputs.map(o=>measured[o.number])};
+  }
+  const split=a+Math.floor((b-a+1)*.85);
+  let validCount=0;
+  function days(start,end,train){
+    const rows=[];
+    for(let date=start;date<=end;date++){
+      const valid=Array.from({length:24},(_,h)=>sample(date,h)).filter(aprEligible);
+      validCount+=valid.length;
+      if(train)rows.push(...valid);
+      else if(valid.length)rows.push(aprMean(valid));
+    }
+    return rows;
+  }
+  const raw=days(a,split-1,true),test=days(split,b,false),prediction=days(c,d,false);
+  if(!test.length||!prediction.length)throw Error('시험 또는 예측 기간에 정상 운전 표본이 없습니다.');
+  return {tag:flag.tag,raw,test,prediction,validCount,total:(b-a+d-c+2)*24};
+}
+function aprEligible(p){
+  return p.flag===1&&p.quality==='GOOD'&&p.y.every(Number.isFinite)&&p.x.every(Number.isFinite);
+}
+function aprMean(rows){
+  const mean=key=>rows[0][key].map((_,i)=>rows.reduce((sum,row)=>sum+row[key][i],0)/rows.length);
+  return {date:rows[0].date,x:mean('x'),y:mean('y')};
+}
+function aprBins(raw){
+  if(raw.length<512)throw Error('정상 운전 표본이 512개 미만입니다. 학습 기간을 늘려주세요.');
+  const boundary=i=>Math.floor(i*raw.length/512);
+  return Array.from({length:512},(_,i)=>aprMean(raw.slice(boundary(i),boundary(i+1))));
+}
+function aprFit(rows){
+  const n=rows.length;
+  function scaler(read){
+    const mean=rows.reduce((s,p)=>s+read(p),0)/n;
+    const sd=Math.sqrt(rows.reduce((s,p)=>s+(read(p)-mean)**2,0)/n);
+    if(sd<1e-10)throw Error('운전 조건 변화가 부족합니다. 학습구간을 다시 선택하세요.');
+    return {mean,sd};
+  }
+  const sx=rows[0].x.map((_,j)=>scaler(p=>p.x[j])),sy=rows[0].y.map((_,j)=>scaler(p=>p.y[j]));
+  const scale=x=>x.map((v,i)=>(v-sx[i].mean)/sx[i].sd);
+  const x=rows.map(p=>scale(p.x));
+  function dist(a,b){
+    let sum=0;
+    for(let i=0;i<a.length;i++)sum+=(a[i]-b[i])**2;
+    return sum;
+  }
+  const noise=.01,L=new Float64Array(n*n),density=new Float64Array(n);
+  for(let i=0;i<n;i++)for(let j=0;j<=i;j++){
+    const d=dist(x[i],x[j]),sim=Math.exp(-d/.125);
+    density[i]+=sim;
+    if(i!==j)density[j]+=sim;
+    L[i*n+j]=Math.exp(-d/8);
+  }
+  const weights=density.map(v=>1/v);
+  // K + diag(noise / weight) = L Lᵀ
+  for(let i=0;i<n;i++){
+    L[i*n+i]+=noise/weights[i]+1e-9;
+    for(let j=0;j<=i;j++){
+      let s=L[i*n+j];
+      for(let k=0;k<j;k++)s-=L[i*n+k]*L[j*n+k];
+      if(i===j&&!(s>0))throw Error('공분산 행렬을 분해할 수 없습니다.');
+      L[i*n+j]=i===j?Math.sqrt(s):s/L[j*n+j];
+    }
+  }
+  function solve(v){
+    for(let i=0;i<n;i++){
+      let s=v[i];
+      for(let j=0;j<i;j++)s-=L[i*n+j]*v[j];
+      v[i]=s/L[i*n+i];
+    }
+    return v;
+  }
+  // 세 출력의 입력 커널은 동일하므로 한 번 분해한 행렬을 공유한다.
+  const betas=sy.map(({mean,sd},j)=>solve(Float64Array.from(rows,p=>(p.y[j]-mean)/sd)));
+  function predict(input){
+    const z=scale(input);
+    const v=solve(Float64Array.from(x,p=>Math.exp(-dist(p,z)/8)));
+    const variance=Math.max(0,1+noise-v.reduce((sum,t)=>sum+t*t,0));
+    return betas.map((beta,j)=>{
+      const mean=v.reduce((sum,t,i)=>sum+t*beta[i],0);
+      const sigma=sy[j].sd*Math.sqrt(variance);
+      return {expected:sy[j].mean+sy[j].sd*mean,sigma,radius:2*sigma};
+    });
+  }
+  return {predict,weights};
+}
+function aprBatch({prediction,test},model){
+ const run=rows=>rows.map(p=>model.predict(p.x).map((v,j)=>({...v,date:p.date,y:p.y[j],error:Math.abs(p.y[j]-v.expected)})));
+ const check=run(test),forecast=run(prediction);
+ return aprOutputs.map((output,j)=>({
+  ...output,points:forecast.map(day=>day[j]),
+  mae:check.reduce((sum,day)=>sum+day[j].error,0)/check.length,
+  coverage:check.filter(day=>day[j].error<=day[j].radius).length/check.length
+ }));
+}
+function aprChart({points,name,number,mae,coverage},select){
+ const unit=units.pump[number],chart=document.createElement('div');
+ chart.className='aprChart';
+ el('aprResult').append(chart);
+ const values=points.flatMap(p=>[p.y,p.expected-p.radius,p.expected+p.radius]);
+ const min=Math.min(...values),max=Math.max(...values);
+ const X=i=>points.length===1?249:56+386*i/(points.length-1);
+ const Y=v=>153-136*(v-min)/(max-min||1);
+ const line=f=>points.map((p,i)=>X(i)+','+Y(f(p)));
+ const band=line(p=>p.expected+p.radius).concat(line(p=>p.expected-p.radius).reverse());
+ const outside=p=>p.error>p.radius;
+ chart.innerHTML=`<div class="spread"><h3>${name} <small>${unit}</small></h3>
+ <small>이탈 <b>${points.filter(outside).length} / ${points.length}일</b></small></div>
+ <svg viewBox="0 0 470 182" role="img" aria-label="${name} 실측·예측과 ±2σ" fill="currentColor" font-size="12">
+ ${Array.from({length:4},(_,i)=>`<path stroke="var(--line)" d="M56 ${153-i*136/3}h386"/><text x="50" y="${157-i*136/3}" text-anchor="end">${(min+i*(max-min)/3).toFixed(1)}</text>`).join('')}
+ ${[...new Set([0,Math.floor(points.length/2),points.length-1])].map(i=>`<text x="${X(i)}" y="174" text-anchor="middle">${iso(points[i].date).slice(5)}</text>`).join('')}
+ <polygon fill="var(--purpleBg)" points="${band.join(' ')}"/>
+ ${points.length===1?`<path d="M249 ${Y(points[0].expected+points[0].radius)}V${Y(points[0].expected-points[0].radius)}" stroke="#ab9ae0" stroke-width="10"/>`:''}
+ <polyline fill="none" stroke="var(--purple)" stroke-dasharray="5 3" stroke-width="2" points="${line(p=>p.expected).join(' ')}"/>
+ <polyline fill="none" stroke="var(--brand)" stroke-width="2" points="${line(p=>p.y).join(' ')}"/>
+ ${points.map((p,i)=>outside(p)?`<circle cx="${X(i)}" cy="${Y(p.y)}" r="3" fill="#df4556"/>`:'').join('')}
+ <line y1="10" y2="156" stroke="currentColor" stroke-dasharray="3 3"/>
+ <circle class="measured" r="4" fill="var(--brand)"/><circle class="predicted" r="4" fill="var(--purple)"/></svg>
+ <div class="aprDetail"></div>
+ <div class="aprMetrics"><span>시험 MAE ${mae.toFixed(2)} ${unit}</span><span>시험 포함률 ${(100*coverage).toFixed(1)}%</span></div>`;
+ const svg=chart.querySelector('svg'),cursor=svg.querySelector('line');
+ svg.onclick=e=>{
+  const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
+  select(Math.round(Math.min(1,Math.max(0,(x-56)/386))*(points.length-1)));
+ };
+ return i=>{
+  const p=points[i];
+  for(const attr of ['x1','x2'])cursor.setAttribute(attr,X(i));
+  for(const [key,value] of [['measured',p.y],['predicted',p.expected]]){
+   const dot=svg.querySelector('.'+key);
+   dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(value));
+  }
+  svg.querySelector('.measured').setAttribute('fill',outside(p)?'#df4556':'var(--brand)');
+  chart.querySelector('.aprDetail').innerHTML=`<strong>실측 ${p.y.toFixed(2)}</strong><b class="aprPrediction">예측 ${p.expected.toFixed(2)}</b><span>범위 ${(p.expected-p.radius).toFixed(2)}~${(p.expected+p.radius).toFixed(2)}</span>`;
+ };
+}
+function aprDraw(results){
+ const points=results[0].points,slider=el('aprDay');
+ const plots=results.map(result=>aprChart(result,select));
+ function select(i){
+  slider.value=i;
+  el('aprDate').textContent=iso(points[i].date);
+  plots.forEach(update=>update(i));
+ }
+ slider.max=points.length-1;
+ slider.oninput=()=>select(+slider.value);
+ el('aprLegend').hidden=false;
+ select(points.length-1);
+}
+let aprJob=0;
+function aprReset(message=''){
+ aprJob++;
+ el('aprResult').replaceChildren();
+ el('aprLegend').hidden=true;
+ el('aprDay').oninput=null;
+ el('aprStats').replaceChildren();
+ el('aprError').textContent='';
+ el('aprPhase').textContent=message;
+ el('aprMeter').value=0;
+ el('aprRun').disabled=false;
+}
+async function aprSubmit(){
+ aprReset();
+ const job=aprJob,id=selectedDevice.id;
+ const external=new FormData(el('aprForm')).getAll('external');
+ const dates=aprDates.map(input=>input.valueAsNumber/day);
+ el('aprRun').disabled=true;
+ function phase(step,text){
+  el('aprPhase').textContent=text;
+  el('aprMeter').value=step;
+  // 단계 전환을 화면에 그린 후 다음 계산을 실행한다.
+  return new Promise(resolve=>setTimeout(()=>resolve(job===aprJob),160));
+ }
+ try{
+  if(!await phase(0,`샘플링 · 외부 ${external.length}개 + 내부 3개`))return;
+  const request=aprRequest(id,external,dates);
+  const {raw,validCount,total,test,tag}=request;
+  if(!await phase(1,`정상 운전 표본 선별 · ${validCount.toLocaleString()} / ${total.toLocaleString()}개`))return;
+  const normal=aprBins(raw);
+  if(!await phase(2,`Exact GPR 일괄 학습 · ${raw.length.toLocaleString()}개 → ${normal.length}개 구간 평균`))return;
+  const model=aprFit(normal);
+  if(!await phase(3,`독립 시험 ${test.length}일 · 내부신호 3개 예측 중`))return;
+  aprDraw(aprBatch(request,model));
+  el('aprMeter').value=4;
+  el('aprPhase').textContent='예측 완료 · 3 / 3';
+  el('aprStats').innerHTML=`<button type="button" class="plain ref" data-action="normalFlag" data-device="${id}">${tag}</button>　학습 ON ${raw.length.toLocaleString()}개 → 512개 평균　가중치 ${Math.min(...model.weights).toFixed(3)}~${Math.max(...model.weights).toFixed(3)}　시험 ${test.length}일`;
+ }catch(error){
+  aprReset();
+  el('aprError').textContent=error.message;
+ }finally{
+  if(job===aprJob)el('aprRun').disabled=false;
+ }
+}
+el('aprForm').oninput=()=>aprReset('조건 변경 · 일괄 학습 및 예측을 다시 실행하세요.');
+el('aprForm').onsubmit=e=>{e.preventDefault();aprSubmit()};
+</script>
+<dialog id="contextMenu" role="menu"></dialog>
+<dialog id="signalInfo" aria-labelledby="infoHeading"><div class="spread"><h2 id="infoHeading">신호 정보</h2><button data-action="close" aria-label="닫기">✕</button></div><dl id="signalDetails"></dl></dialog>
+<div id="sapToast" role="status" hidden>SAP의 해당기능으로 연계됩니다</div>
+<dialog id="sensorWin" aria-labelledby="sensorTitle"><div class="spread"><h2 id="sensorTitle"></h2><button data-action="close" aria-label="닫기">✕</button></div><div class="sensorLayout" id="sensorBody"></div></dialog><dialog id="noticeWin" aria-labelledby="noticeTitle"></dialog><dialog id="modelWin"><div class="spread"><strong>my 발전소　/　모델 뷰어</strong><button data-action="close" aria-label="닫기">✕</button></div><div id="modelBody"></div></dialog><dialog id="trendWin"><div class="spread"><strong>my 발전소　/　트렌드</strong><button data-action="close" aria-label="닫기">✕</button></div><div id="trendBody"></div></dialog><script>
+const icons={
+ admin:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6z M8 12l3 3 5-6',
+ home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ list:'M4 4h16v17l-8-5-8 5z M9 9h6',
+ alert:'M12 3 2 21h20z M12 9v5m0 3v.2',
+ tree:'M9 2h6v5H9z M2 17h6v5H2z M16 17h6v5h-6z M12 7v5m-7 5v-5h14v5',
+ check:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M8 12l3 3 5-6',
+ bell:'M5 16h14l-2-4V9a5 5 0 0 0-10 0v3z M10 20h4 M12 2v2',
+ dash:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M8 12h8',
+ chart:'M3 3v18h18 M6 15l5-6 4 3 6-8',
+ pulse:'M2 13h5l3-9 4 16 3-10 2 3h3',
+ box:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10',
+ apr:'M3 18l5-10 8 8 5-11 M3 6l6 11 5-9 7 10',
+ PPHC:'M14 12a6 6 0 1 1-6-6h6V3h-5 M2 12h6m6-3h7v6h-7 M4 17l-1 3h18 M17 9v6 M5 10a3 3 0 1 0 5 0',
+ PPVT:'M8 2h8v7H8z M6 9h12 M10 9v5h4V9 M9 14h6v6H9z M6 21h12 M15 16h6v3h-6 M11 4v3m2-3v3',
+ MTMV:'M4 6h15v12H4z M8 6V3h7v3 M19 10h3v4h-3 M1 8v8 M7 9v6m3-6v6m3-6v6m3-6v6 M6 18v3h11v-3'
+};
+function icon(k){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`}
+const screens=['대쉬보드','나의 기기','이상징후','전체 기기','관리'];
+const statusNames=['정상','주의','경보','판정 불가','전체'];
+const labels={PPHC:'수평펌프',PPVT:'수직펌프',MTMV:'유도전동기'};
+const systems={431:'RCS',432:'응축수',433:'복수',441:'기기 냉각수',442:'해수 냉각',451:'보조 냉각수'};
+const profiles=[new Set([0,1,2,3,4,6,12,15,27,28,30,33,36,39,46,51]),new Set([0,3,7,11,14,19,28,40]),new Set()];
+const subscribed=()=>profiles[el('person').selectedIndex];
+let view=0,tab=0,filter=4,node='',query='',typeFilter='',selectedDevice;
+const nowKst=()=>new Date(Date.now()+32400000);
+function updateClock(){
+ const stamp=nowKst().toISOString();
+ const clock=el('clock');
+ clock.dateTime=stamp.slice(0,19)+'+09:00';
+ clock.innerHTML=`<small class="date">${stamp.slice(0,10)}　</small>${stamp.slice(11,19)} <small>KST</small>`;
+ setTimeout(updateClock,1000-Date.now()%1000);
+}
+updateClock();
+const metricDefs={
+ pump:[['전단 압력','kPa(g)',125,105,145],['후단 압력','kPa(g)',640,null,700],['유량','m³/h',165,130,200],['회전속도','rpm',1780,1710,1820],['축동력','kW',32,null,42],['흡입 온도','°C',33,null,42],['토출 온도','°C',37,null,45],['전동기 입력','kW',43,null,55],['수평 진동','mm/s',2.6,null,4.5]],
+ motor:[['A상 전류','A',55,36,75],['B상 전류','A',53,36,75],['C상 전류','A',52,36,75],['AB 선간전압','V',6600,6000,7100],['BC 선간전압','V',6590,6000,7100],['CA 선간전압','V',6605,6000,7100],['입력 전력','kW',40,null,58],['회전속도','rpm',1764,1690,1800],['주파수','Hz',60,58,62],['권선 온도','°C',74,null,95]]
+};
+const limitKeys=['LL','L','NL','NH','H','HH'];
+function limitStage(v,limits){
+ for(const k of ['LL','L','NL'])if(limits[k]!==null&&v<limits[k])return k;
+ for(const k of ['HH','H','NH'])if(limits[k]!==null&&v>limits[k])return k;
+ return '';
+}
+function signalData(i,j,def,motor){
+ const [name,unit,base,low,high]=def;
+ const forced=i%11===0?2:i%7===1?1:0;
+ const last=24+snapshotKst.getUTCHours();
+ const values=Array.from({length:last+1},(_,t)=>{
+   const noise=Math.sin(12.23*t+i*24.32+j)*.45+Math.sin(t*.8+i)*.55;
+   const alarm=t<24?(i%3===0&&j===0&&(t===10||i%2===0&&t>=19)):j<forced&&t>=last-5-j;
+   // 당일 단계 변화와 복귀를 보여 주는 가상 과도 현상
+   if(t>=24&&t<last&&i%4===0&&j===2&&t<27)return +(t===24?low*.94:low*.88).toFixed(2);
+   return +(alarm?high*(1+(forced===2?.15:.045)+noise*.02):base+(high-base)*noise*.55).toFixed(2)
+ });
+ const limits={LL:low===null?null:+(low*.9).toFixed(3),L:low===null?null:+(low*.95).toFixed(3),NL:low,NH:high,H:+(high*1.05).toFixed(3),HH:+(high*1.1).toFixed(3)};
+ const value=values[last],stage=limitStage(value,limits);
+ const level=v=>{
+  const k=limitStage(v,limits);
+  return k==='LL'||k==='HH'?2:k?1:0;
+ };
+ const deviation=Math.abs(value-base)/(value<base&&low!==null?base-low:high-base);
+ return {name,unit,base,low,high,limits,closedLimits:limits,stage,value,values,deviation,state:level(value),number:!motor&&j===8?13:j+1};
+}
+const snapshotKst=nowKst();
+const monitoringStart=latest()*day;
+function closedSamples(signal){
+ // 가상 시계열은 어제 00시부터 시작한다. 오늘 00시 표본부터는 현재 화면 전용이다.
+ return signal.values.slice(0,24);
+}
+function findingId(kind,date,index,number){
+ return [kind,iso(date).replaceAll('-',''),String(index+1).padStart(2,'0'),String(number).padStart(2,'0')].join('-');
+}
+function finding(signal,id){
+ return {signal,id,name:signal.name,rise:true,ack:false,type:'',note:'',person:''};
+}
+const severity={NL:1,NH:1,L:2,H:2,LL:3,HH:3};
+function monitoringHistory(metrics,deviceIndex,date=monitoringStart/day){
+ const events=[];
+ for(const signal of metrics){
+  let event=null;
+  closedSamples(signal).forEach((value,h)=>{
+   if(!Number.isFinite(value))return;
+   const time=date*day+h*3600000;
+   const stage=limitStage(value,signal.closedLimits||signal.limits);
+   if(!stage){
+    if(event?.rise){event.end=time;event.rise=false}
+    return;
+   }
+   if(!event){
+    event={...finding(signal,findingId('D',date,deviceIndex,signal.number)),date,start:time,occurrences:1};
+    events.push(event);
+   }else if(!event.rise)event.occurrences++;
+   event.end=null;
+   event.rise=true;
+   if(!event.stage||severity[stage]>severity[event.stage]){
+    event.stage=stage;
+    event.value=value;
+   }
+  });
+  if(event)event.evaluation=event.occurrences>1||event.rise?'엔지니어링 평가':'단순 평가';
+ }
+ return events.sort((a,b)=>Number(b.rise&&!b.ack)-Number(a.rise&&!a.ack)||b.start-a.start);
+}
+const quarterHistory=new Map();
+function quarterlyFindings(d,end=latest()){
+ const key=d.id+'/'+end;
+ if(!quarterHistory.has(key)){
+  const events=[];
+  for(const source of signals.filter(t=>t[0]===d.id)){
+   const result=report(demo(source,end),end);
+   if(!result.flags.length)continue;
+   const signal=d.metrics.find(s=>s.number===source[3]);
+   const event={...finding(signal,findingId('Q',end,d.i,signal.number)),result,end,start:startOfWindow(end)};
+   archiveAck(d,end,event);
+   events.push(event);
+  }
+  quarterHistory.set(key,events);
+ }
+ return quarterHistory.get(key);
+}
+const devices=[...normalFlags.keys()].map((id,i)=>{
+ const [unit,leaf,type,num]=id.split('-'),motor=type==='MTMV';
+ const statusTags=[['RUN','운전',i%19!==6],['MAINT','정비',i%17===12]].map(([code,name,on])=>({
+   tag:id+'-'+code,name,values:Array.from({length:25},(_,h)=>Number(h<5+i%12&&(code==='RUN'||on)?!on:on))
+ }));
+ const op=statusTags[1].values.at(-1)?'정비중':statusTags[0].values.at(-1)?'운전중':'정지';
+ const metrics=metricDefs[motor?'motor':'pump'].map((def,j)=>signalData(i,j,def,motor))
+   .filter((s,j)=>motor?j<8+i%3:j!==4||type==='PPHC'&&i!==0);
+ const bad=metrics.filter(s=>s.state),state=Math.max(...metrics.map(s=>s.state));
+ const name=labels[type]+' '+num,plant='신고리'+(unit==='2135'?1:2);
+ const owner=['박지훈','김도윤','최민서','정유진','이서연','윤태호','한지우'][i%7];
+ return {id,i,unit,leaf,type,plant,name,owner,originalOwner:owner,op,metrics,state,bad,statusTags,events:monitoringHistory(metrics,i),
+  lead:metrics.reduce((a,b)=>b.state>a.state||b.state===a.state&&b.deviation>a.deviation?b:a),desc:systems[leaf]+' 계통 '+(motor?'구동':'이송')+'용',
+  perf:models.slice(0,3).some(m=>m.id===id),apr:models.slice(0,2).some(m=>m.id===id)};
+});
+function badge(s,text=statusNames[s]){return `<span class="badge s${s}">${text}</span>`}
+function machine(d){return `<span class="machine ${d.type}">${icon(d.type)}</span>`}
+function hourSamples(s){
+ const [a,b]=s.values.slice(-2);
+ return Array.from({length:61},(_,m)=>{
+  const t=m/60;
+  return m===60?b:a+(b-a)*t+s.high*.004*Math.sin(Math.PI*t)*Math.sin(m*.55+s.number);
+ });
+}
+function spark(s){
+ const v=hourSamples(s),min=Math.min(...v),range=Math.max(...v)-min||1;
+ const path=v.map((x,i)=>(i?'L':'M')+(i*3+2)+' '+(35-(x-min)*29/range).toFixed(2)).join(' ');
+ return `<svg class="spark" viewBox="0 0 184 40" preserveAspectRatio="none"><path d="${path}V40H2Z" fill="var(--tone)" opacity=".08"/><path d="${path}" stroke="var(--tone)" fill="none" stroke-linejoin="round" stroke-width="1.7"/></svg>`;
+}
+function pending(events){
+ return events.filter(e=>!e.ack);
+}
+function operationButton(d){
+ return `<button class="plain dot s${d.op==='운전중'?0:3}" data-i="${d.i}" data-action="operation" title="운전·정비 신호 24시간 트렌드">${d.op}</button>`;
+}
+function signalLinks(d,items){
+ if(!items.length)return '';
+ return `<span class="signalNames">${items.map(item=>{
+  const s=item.signal||item;
+  const date=item.date!=null&&items.some(other=>other!==item&&other.signal===s)?' ('+iso(item.date).slice(5)+')':'';
+  return tagLink(d,s,item.signal?item:null,s.name+date);
+ }).join('')}</span>`;
+}
+function monitoringCounts(d,interactive=false){
+ function format(events){
+  const active=pending(events),n=active.length;
+  const count=`<b class="monitor-count ${n?'active s2':''}">${n}건</b>`;
+  return interactive&&n?`<span class="countGroup">${count}${signalLinks(d,active)}</span>`:count;
+ }
+ return {continuous:format(d.events),quarterly:signals.some(t=>t[0]===d.id)?format(quarterlyFindings(d)):'—'};
+}
+function card(d){
+ const s=d.lead,counts=monitoringCounts(d);
+ return `<article class="card s${d.state}" data-action="model" data-i="${d.i}">
+ <div class="spread">${badge(d.state)}${operationButton(d)}</div>
+ <button class="plain" data-action="model"><span class="flex">${machine(d)}<span><span class="tag">${d.id}</span><span style="display:block;color:var(--muted)">${d.name}</span></span></span></button>
+ <button class="plain trend" data-action="trend" title="${s.name} 오늘 00시부터 트렌드">
+ <span class="spread reading"><span>${s.name}</span><span><strong>${s.value}</strong> ${s.unit}</span></span>
+ ${spark(s)}<span class="spread muted" style="font-size:11px"><span>1시간 전</span><span>현재</span></span></button>
+ <div class="spread foot" title="종료 포함 · 미확인 이상징후 · — 미적용">
+ <button class="plain" data-action="model" data-model-tab="monitorTab">상시감시 ${counts.continuous}</button>
+ <button class="plain" data-action="model" data-model-tab="quarterTab">분기감시 ${counts.quarterly}</button>
+ </div></article>`;
+}
+function render(){
+ el('main').scrollTop=0;
+ if(view===4&&!isAdmin())view=0;
+ el('menu').innerHTML=screens.slice(0,isAdmin()?5:4).map((s,i)=>`<button class="navbtn ${view===i?'active':''}" data-view="${i}">${icon(['home','list','alert','tree','admin'][i])}${s}</button>`).join('');
+ el('heading').innerHTML=`<div class="flex"><h1>${screens[view]}</h1><small>가상 데이터　${snapshotKst.toISOString().slice(0,13).replace('T',' ')}:00 KST 기준</small></div>${view===0?'<button class="tool primary" data-view="3">＋ 구독 관리</button>':''}`;
+ if(view===4)return renderAdmin();
+ const mine=devices.filter(d=>subscribed().has(d.i));
+ const stats=[4,0,1,2,3].map(s=>`<button data-filter="${s}" class="stat s${s} ${s===filter?'active':''}">${icon(['check','alert','bell','dash','box'][s])}<span>${s===4?'구독 기기':statusNames[s]}</span><em>${mine.filter(d=>s===4||d.state===s).length}</em></button>`).join('');
+ const tools=`<div class="bar"><h2 id="resultCount"></h2><div class="flex"><select id="typeFilter" aria-label="기기 유형"><option value="">전체 유형</option>${Object.entries(labels).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="query" type="search" aria-label="기기 검색" placeholder="기기명, 설비번호, 계통 검색"><button class="tool" data-action="reset">초기화</button></div></div>`;
+ const alerts=`<div class="tabs">${['현재상태','상시감시','분기감시'].map((t,i)=>`<button data-tab="${i}" class="${tab===i?'active':''}">${t}</button>`).join('')}</div>`;
+ el('workspace').innerHTML=(view===0?'<div class="stats">'+stats+'</div>':'')+(view===2?alerts:'')+(view===3?tools:'')+`<div class="${view===3?'columns':''}">${view===3?'<aside class="tree" id="pbs"></aside>':''}<div style="min-width:0">${view<2?tools:''}<div id="content"></div></div></div>`;
+ if(view===3)renderTree();
+ if(view!==2){
+  el('query').value=query;el('typeFilter').value=typeFilter;
+  el('query').oninput=e=>{query=e.target.value;el('main').scrollTop=0;renderData()};
+  el('typeFilter').onchange=e=>{typeFilter=e.target.value;el('main').scrollTop=0;renderData()};
+ }
+ renderData();
+}
+function matches(d,key){
+ const [unit,code]=key.split('/');
+ return (!unit||d.unit===unit)&&(!code||code==='400'||d.leaf.startsWith(code.endsWith('0')?code.slice(0,2):code));
+}
+function renderTree(){
+ function branch(key,label,depth=0){
+  return `<button data-node="${key}" class="${node===key?'active':''}" style="padding-left:${8+depth*15}px">${depth?'└':icon('tree')}${label}<small>${devices.filter(d=>matches(d,key)).length}</small></button>`;
+ }
+ el('pbs').innerHTML='<h3>자산 구조도</h3>'+branch('','전체 기기')+['2135','2136'].map((u,i)=>`<details ${node.startsWith(u)||!node&&!i?'open':''}><summary>신고리${i+1} · ${u}</summary>${branch(u,'호기 전체')}${branch(u+'/400','400',1)}${['430','440','450'].map(k=>branch(u+'/'+k,k,2)+Object.keys(systems).filter(l=>l.slice(0,2)===k.slice(0,2)).map(l=>branch(u+'/'+l,l+' '+systems[l],3)).join('')).join('')}</details>`).join('');
+}
+function table(headers,rows){
+ return `<div class="panel"><table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function deviceName(d){
+ return `<button class="plain" data-action="model" data-i="${d.i}">${d.name}<br><span class="tag">${d.id}</span></button>`;
+}
+function myDeviceRow(d,all=false){
+ const extra=all?`<td><input type="checkbox" role="switch" aria-label="${d.id} 구독" data-sub="${d.i}" ${subscribed().has(d.i)?'checked':''}></td><td>${d.plant}호기<br><small>${d.unit}</small></td><td>${systems[d.leaf]}<br><small>${d.leaf}</small></td>`:'';
+ const counts=all?null:monitoringCounts(d,true);
+ const current=[2,1,0].map(level=>{
+  const items=d.metrics.filter(m=>m.state===level);
+  const text=statusNames[level]+' '+items.length+'건';
+  const group=level?badge(level,text)+signalLinks(d,items):`<span class="normalCount">${text}</span>`;
+  return `<span class="countGroup" data-level="${level}">${group}</span>`;
+ }).join('');
+ const support=(ok,action)=>ok?(all?`<button class="plain supported" data-action="${action}">✓ 가능</button>`:'<span class="supported">✓ 가능</span>'):'<span class="muted">—</span>';
+ return `<tr data-i="${d.i}">${extra}
+ <td><button class="plain templateLink" data-action="template">${machine(d)}${d.type}</button></td>
+ <td><button class="plain" data-action="model">${d.name}<br><span class="tag">${d.id}</span></button></td>
+ <td>${operationButton(d)}</td><td>${d.metrics.length}개</td>
+ <td class="currentCounts">${current}</td>${counts?`<td>${counts.continuous}</td><td>${counts.quarterly}</td>`:''}
+ <td>${support(d.perf,'performance')}</td><td>${support(d.apr,'predict')}</td><td>${d.owner}</td></tr>`;
+}
+const sensorTemplates={
+ PPHC:['전단 압력','후단 압력','유량','회전속도','축동력','흡입 온도','토출 온도','전동기 입력','A상 전류','A상 권선 온도','B상 권선 온도','C상 권선 온도','구동측 수평 진동','구동측 수직 진동','구동측 축방향 진동','반구동측 수평 진동','반구동측 수직 진동','구동측 베어링 온도','반구동측 베어링 온도'],
+ MTMV:['A상 전류','B상 전류','C상 전류','AB 선간전압','BC 선간전압','CA 선간전압','입력 전력','회전속도','주파수','A상 권선 온도','B상 권선 온도','C상 권선 온도','구동측 베어링 온도','반구동측 베어링 온도','구동측 수평 진동','구동측 수직 진동','반구동측 수평 진동','반구동측 수직 진동']
+};
+sensorTemplates.PPVT=sensorTemplates.PPHC.slice(0,12).concat(['토출 헤드 X 진동','토출 헤드 Y 진동','토출 헤드 축방향 진동','상부 베어링 X 진동','상부 베어링 Y 진동','추력 베어링 온도','흡입조 수위']);
+const sensorLocations={
+ PPHC:[[42,185],[209,60],[298,60],[273,221],[322,221],[42,255],[249,123],[400,118],[460,118],[383,184],[432,184],[481,184],[253,166],[290,166],[325,166],[106,139],[145,139],[254,276],[104,290]],
+ PPVT:[[198,421],[340,218],[466,218],[270,308],[270,341],[285,421],[407,268],[188,85],[310,85],[210,129],[250,129],[290,129],[192,203],[232,203],[272,203],[225,32],[275,32],[250,167],[85,337]],
+ MTMV:[[156,85],[206,85],[256,85],[306,85],[356,85],[406,85],[175,38],[54,235],[365,38],[202,178],[277,178],[352,178],[128,284],[435,284],[88,196],[128,196],[435,196],[474,196]]
+};
+function sensorDiagram(type){
+ const drawings={
+ PPHC:`<path d="M12 196H92Q118 104 194 136V77H354V110H230V176Q284 284 173 314Q95 320 86 238H12Z" fill="#a4deed"/>
+ <path d="M117 218a51 51 0 1 0 102 0a51 51 0 1 0-102 0" fill="#608bab"/>
+ <path d="M168 218q-40-14-30-37m30 37q14-40 37-30m-37 30q40 14 30 37m-30-37q-14 40-37 30" stroke="white" stroke-width="6"/>
+ <rect x="240" y="190" width="63" height="62"/><rect x="352" y="152" width="168" height="125" rx="20"/>
+ <path d="M390 150v-37h81v37M370 186h128v64H370Z" fill="#db995e"/>
+ <path d="M168 221H494" stroke="#526e82" stroke-width="15"/><path d="M74 324H530M173 313v11m255-46v46" stroke-width="10"/>
+ <path d="M42 199v-14m0 70v-18M209 77V60m89 17V60m-49 63v-14M106 139l22 39m17-39v29m108-2v24m37-24v24m35-24l-25 31m-46 79v-24M104 290l28-34"/> `,
+ PPVT:`<path d="M37 305v142h463V305" fill="#b5e2ee"/><path d="M37 305h463" stroke-dasharray="6 6"/>
+ <rect x="188" y="48" width="124" height="125" rx="22"/><rect x="208" y="80" width="84" height="67" fill="#db995e"/>
+ <path d="M176 277h145M210 277v-90h80v43h218v28H286v129l29 42H185l29-42V277Z" fill="#8ecbde"/>
+ <path d="M250 48v352" stroke="#526e82" stroke-width="14"/><path d="M208 399l42-22 42 22-42 12Z" fill="#537d9b"/>
+ <path d="M225 32v19m50-19v19M340 218v13m126-13v13m-59 50v-23M85 337v-32M192 203h18"/> `,
+ MTMV:`<path d="M150 325v32h260v-32M78 359h416" stroke-width="10"/>
+ <rect x="103" y="133" width="351" height="192" rx="28"/><rect x="145" y="152" width="260" height="150" rx="18" fill="#df9f64"/>
+ <rect x="155" y="203" width="240" height="62" rx="12" fill="#799bb5"/>
+ <path d="M22 235h488" stroke="#536c83" stroke-width="18"/>
+ <path d="M109 211h31v47h-31Zm312 0h30v47h-30Z" fill="#f4f7fa"/>
+ <path d="M145 65h276v42H145Z M263 107v26h36v-26M175 38v27m190-27v27M88 196l27 19m359-19l-31 19"/>
+ ${Array.from({length:11},(_,i)=>`<path d="M${160+i*23} 273v23"/>`).join('')}`
+ };
+ return `<svg viewBox="0 0 540 ${type==='PPVT'?465:390}" aria-label="${labels[type]} 센서 위치"><g fill="#c3d6e6" stroke="#53758e" stroke-width="2.5" stroke-linejoin="round">${drawings[type]}</g>
+ ${sensorLocations[type].map(([x,y],i)=>`<g class="pin" tabindex="0" role="button" aria-label="${i+1}번 ${sensorTemplates[type][i]}" data-action="pin" data-no="${i+1}" transform="translate(${x} ${y})"><circle r="15"/><text text-anchor="middle" y="5">${i+1}</text></g>`).join('')}</svg>`;
+}
+function tagLink(d,s,event,label=sensorTag(d,s)){
+ const finding=event?`data-finding="${event.id}"`:'';
+ const period=event?`data-end="${event.result?event.end:event.date}"`:'';
+ const span=event?.result?'분기':event?'발생일':'오늘 00시부터';
+ return `<button type="button" class="plain ref" data-action="trend" ${finding} ${period} data-i="${d.i}" data-signal="${d.metrics.indexOf(s)}" title="${s.name} · ${span} 트렌드">${label}</button>`;
+}
+function openSignalTrend(d,a){
+ if(!a.finding)return trendWindow(d,+a.signal);
+ const events=a.finding.startsWith('Q-')?quarterlyFindings(d,+a.end):dailyFindings(d,+a.end);
+ const event=events.find(item=>item.id===a.finding);
+ if(event)signalTrend(d,event.signal,event);
+}
+function sensorTag(d,s){
+ return d.id+'-S'+s.number;
+}
+const templateNotes={
+ PPHC:'수평으로 놓인 축이 임펠러를 돌려 흡입한 물의 압력을 높이고 토출 배관으로 보냅니다. 전단과 후단의 압력 차이를 유량과 함께 보고, 축 양쪽 베어링의 진동과 온도를 비교합니다.',
+ PPVT:'수직축을 따라 전달된 동력으로 흡입조의 물을 끌어올려 토출 헤드로 보냅니다. 흡입조 수위와 유량을 함께 살피고, 토출 헤드와 전동기 상부의 진동을 비교합니다.',
+ MTMV:'고정자의 회전 자기장이 회전자에 전류를 유도해 축을 돌립니다. 세 상의 전류와 전압을 비교하고, 권선 온도와 양쪽 베어링의 온도·진동을 확인합니다.'
+};
+function sensorWindow(d){
+ const names=sensorTemplates[d.type];
+ const rows=names.map((name,i)=>`<tr class="s4" data-row="${i+1}"><td><button class="sensorNo" data-action="pin" data-no="${i+1}">${i+1}</button></td><td>${name}</td></tr>`);
+ el('sensorTitle').innerHTML=deviceLink(d.id,undefined,undefined,d.name+'　/　'+d.id)+'　·　센서 위치';
+ el('sensorBody').innerHTML=`<div class="diagram"><div class="spread"><b>${d.type} · ${labels[d.type]}</b><small>센서 ${names.length}개</small></div>
+ <p>${templateNotes[d.type]}</p>
+ ${sensorDiagram(d.type)}<b id="sensorFocus">번호를 선택하면 해당 위치와 신호가 강조됩니다.</b></div>
+ <div class="sensorTable">${table(['번호','센서 및 측정 위치'],rows)}</div>`;
+ openWindow('sensorWin');
+}
+function focusSensor(no){
+ const root=el('sensorBody'),row=root.querySelector('[data-row="'+no+'"]');
+ root.querySelectorAll('.chosen').forEach(n=>n.classList.remove('chosen'));
+ root.querySelectorAll('[data-no="'+no+'"]').forEach(n=>n.classList.add('chosen'));
+ row.classList.add('chosen');
+ el('sensorFocus').textContent=no+'번 · '+row.cells[1].firstChild.textContent;
+ const pane=root.querySelector('.sensorTable');
+ pane.scrollTop+=row.getBoundingClientRect().top-pane.getBoundingClientRect().top-pane.clientHeight/2+row.offsetHeight/2;
+}
+el('sensorBody').addEventListener('keydown',e=>{
+ if(e.target.matches('.pin')&&['Enter',' '].includes(e.key)){e.preventDefault();focusSensor(e.target.dataset.no)}
+});
+// 대장과 모델 뷰어는 기준일별로 같은 객체를 사용한다.
+const dailyArchive=new Map();
+const cutoff=monitoringStart/day;
+const periods=[null,[cutoff,cutoff],[cutoff,cutoff]];
+function archiveAck(d,date,event){
+ if(date>=cutoff||(date+d.i+event.signal.number)%3===0)return;
+ Object.assign(event,{ack:true,type:'단순 조치',note:event.result?'추세 및 누적 일수 검토 완료':'발생일 추세 확인 및 담당자 공유',person:d.originalOwner,ackTime:monitoringTime((date+1)*day+9*3600000)});
+}
+function dailyFindings(d,date){
+ if(date===cutoff)return d.events;
+ const key=d.id+'/'+date;
+ if(!dailyArchive.has(key)){
+  const seed=date+d.i*13;
+  let events=[];
+  if(seed%4===0){
+   const signal=d.metrics[Math.floor(seed/4)%d.metrics.length];
+   const start=seed%17+1,low=signal.low!==null&&seed%8===0;
+   const values=Array.from({length:24},(_,h)=>{
+    if(h>=start&&h<start+3)return +(low?signal.low*.93:signal.high*1.07).toFixed(2);
+    return +(signal.base*(1+.003*Math.sin(seed+h))).toFixed(2);
+   });
+   events=monitoringHistory([{...signal,values}],d.i,date);
+   for(const event of events){
+    event.samples=values;
+    event.signal=signal;
+    archiveAck(d,date,event);
+   }
+  }
+  dailyArchive.set(key,events);
+ }
+ return dailyArchive.get(key);
+}
+function currentChanges(d){
+ const changes=[];
+ for(const s of d.metrics){
+  let prior=limitStage(s.values[23],s.limits);
+  s.values.slice(24).forEach((value,h)=>{
+   if(!Number.isFinite(value))return;
+   const stage=limitStage(value,s.limits);
+   if(stage!==prior||(!h&&stage)){
+    const kind=!stage?'복귀':!prior?'발생':prior===stage?'지속':'단계 변경';
+    changes.push({d,s,value,prior,stage,kind,time:monitoringStart+day+h*3600000});
+   }
+   prior=stage;
+  });
+ }
+ return changes;
+}
+function renderCurrent(mine){
+ const changes=mine.flatMap(currentChanges).sort((a,b)=>b.time-a.time);
+ const active=mine.reduce((n,d)=>n+d.bad.length,0);
+ const rows=changes.map(({d,s,value,stage,prior,kind,time})=>{
+  const key=stage||prior;
+  return `<tr><td>${monitoringTime(time)}</td><td>${deviceName(d)}</td><td class="tag">${tagLink(d,s)}</td>
+   <td>${s.name}</td><td>${badge(!stage?0:severity[stage]===3?2:1,kind)}</td>
+   <td>${prior?prior+' → ':''}${stage||'정상'}</td><td>${key} · ${s.limits[key]}</td>
+   <td>${value} ${s.unit}</td><td>${s.value} ${s.unit}</td><td>${badge(s.state,s.stage||'정상')}</td><td>${d.owner}</td></tr>`;
+ });
+ el('content').innerHTML=`<div class="ledgerTop"><h2>오늘의 이벤트</h2><span>구독 ${mine.length}대　현재 이상 ${active}개 신호　이벤트 ${rows.length}건　복귀 ${changes.filter(c=>!c.stage).length}건</span><small>오늘 00시부터 · KST · 최근 이벤트순</small></div>`+
+ table(['시간','기기','태그명','신호타입','이벤트','이상타입','설정치','이벤트값','현재값','현재상태','담당자'],rows.length?rows:['<tr><td colspan="11" class="empty">오늘 발생한 이벤트가 없습니다.</td></tr>']);
+}
+function reportTime(){
+ return monitoringTime(nowKst().getTime())+' KST';
+}
+function ledgerView(mine){
+ const quarter=tab===2,[start,end]=periods[tab];
+ const title=quarter?'분기감시':'상시감시';
+ const scope=mine;
+ const targets=quarter?scope.filter(d=>signals.some(t=>t[0]===d.id)):scope;
+ const records=[];
+ for(let date=end;date>=start;date--){
+  for(const d of targets){
+   const events=quarter?quarterlyFindings(d,date):dailyFindings(d,date);
+   for(const event of events)records.push({d,event,date});
+  }
+ }
+ const done=records.filter(item=>item.event.ack).length;
+ const rows=records.map(({d,event:e,date})=>{
+  const s=e.signal;
+  const when=quarter?`${iso(e.start)}<br>~ ${iso(e.end)}`:`${monitoringTime(e.start).slice(11)} ~ ${e.end===null?'마감 시 지속':monitoringTime(e.end).slice(11)}<br><small>${e.occurrences}회 · ${e.evaluation}</small>`;
+  const r=e.result;
+  const judgment=quarter?`<td><b>${r.count}일</b><br><small>단순 ${r.simple}건<br>엔지니어링 ${r.engineering}건</small></td>
+   <td><b>${r.r?.toFixed(4)??'산출 불가'}</b><br><small>유효 ${r.n}일<br>기울기 ${r.slope?.toFixed(4)??'—'}/일</small></td>
+   <td>${r.flags.join('<br>')}</td>`:`<td>${dailyReason(e)}</td>`;
+  return `<tr><td>${iso(date)}<br><small>${e.id}</small></td>
+   <td><button class="plain" data-action="model" data-i="${d.i}" data-date="${date}" data-model-tab="${quarter?'quarterTab':'monitorTab'}">${d.name}<br><span class="tag">${d.id}</span></button></td>
+   <td>${s.name}<br>${tagLink(d,s,e)}</td><td>${when}</td>${judgment}
+   <td>${badge(e.ack?0:1,e.ack?'조치 완료':'미조치')}<br><small>${e.type||''}</small></td>
+   <td class="recordNote"></td><td>${e.person||'—'}<br><small>${e.ackTime||''}</small></td></tr>`;
+ });
+ const field=(name,value)=>`<input type="date" aria-label="${name}" required min="${iso(cutoff-729)}" max="${iso(cutoff)}" value="${iso(value)}">`;
+ const columns=quarter?['분기 구간','이상 발생일수','R²','판정 사유']:['발생 ~ 종료','이상 사유'];
+ const rangeLabel=quarter?'평가 기준일':'발생일';
+ const scopeName='구독 '+mine.length+'대';
+ el('content').innerHTML=`<form class="ledgerControls" id="searchPeriod"><b>${rangeLabel}</b>${field('조회 시작',start)} ~ ${field('조회 종료',end)}
+ <button class="tool primary">조회</button><button type="button" data-days="1">어제</button><button type="button" data-days="7">최근 7일</button><button type="button" data-days="30">최근 30일</button>
+ <button type="button" data-action="printLedger">인쇄 / PDF</button></form>
+ <div id="ledger"><div class="ledgerTop"><h2>${title} 조치 대장</h2><b>전체 ${records.length}건　조치 완료 ${done}건　미조치 ${records.length-done}건</b>
+ <small>가상 데이터 · ${el('person').value} · ${scopeName} 중 대상 ${targets.length}대</small></div>
+ <div class="ledgerMeta">${rangeLabel}　${iso(start)} ~ ${iso(end)} (KST)　${quarter?'각 기준일 24시까지 이동 3개월　·　경향 이상 R² ≥ 0.09　·　상시감시 누적 ≥ 30일':'마감된 일별 이상징후'}<span id="printedAt"></span></div>`+
+ table([rangeLabel+' / ID','기기','신호 / 태그명',...columns,'조치 상태','사용자 조치','조치자 / 시각'],rows.length?rows:[`<tr><td colspan="${6+columns.length}" class="empty">조회 기간에 해당하는 이상징후가 없습니다.</td></tr>`])+'</div>';
+ el('ledger').querySelectorAll('.recordNote').forEach((cell,i)=>cell.textContent=records[i].event.note||'—');
+ const form=el('searchPeriod'),[a,b]=form.querySelectorAll('input');
+ form.oninput=()=>{b.setCustomValidity('');form.querySelector('[data-action]').disabled=true};
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(a.value>b.value){b.setCustomValidity('종료일은 시작일과 같거나 늦어야 합니다.');b.reportValidity();return}
+  periods[tab]=[a.valueAsNumber/day,b.valueAsNumber/day];
+  renderData();
+ };
+ form.querySelectorAll('[data-days]').forEach(button=>button.onclick=()=>{
+  periods[tab]=[cutoff-Number(button.dataset.days)+1,cutoff];renderData();
+ });
+}
+window.addEventListener('beforeprint',()=>{
+ if(el('printedAt'))el('printedAt').textContent='출력 '+reportTime();
+});
+function renderData(){
+ if(view===4)return renderAdmin();
+ const cols=Math.max(1,Math.min(8,Math.floor((el("workspace").clientWidth+14)/(222))));
+ document.documentElement.style.setProperty('--cols',cols);
+ let data=devices.filter(d=>view===3?matches(d,node):subscribed().has(d.i));
+ const content=el('content');
+ content.classList.toggle('mine',view===1||view===3);
+ content.classList.toggle('alertList',view===2);
+ if(view===2){
+   if(tab===0)renderCurrent(data);
+   else ledgerView(data);
+   return;
+ }
+ data=data.filter(d=>(filter===4||d.state===filter)&&(!typeFilter||d.type===typeFilter)&&[d.name,d.plant,d.id,d.desc].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
+   if(view===0)data.sort((a,b)=>[3,1,0,2][a.state]-[3,1,0,2][b.state]);
+   el('resultCount').textContent=(view===0?'구독 기기':view===1?'나의 기기':node?node.replace('/',' › '):'전체 기기')+'　'+data.length+'대';
+ const rows=data;
+ if(!rows.length)content.innerHTML='<div class="panel empty">'+(!subscribed().size&&view!==3?'구독 기기가 없습니다. <button data-view="3">전체 기기에서 구독</button>':'조건에 맞는 기기가 없습니다.')+'</div>';
+ else if(view===0)content.innerHTML='<div class="cards">'+rows.map(card).join('')+'</div>';
+ else{
+   const headers=['템플릿','이름/설비번호','운전상태','연결신호','이상징후(현재)','이상징후(상시, 미조치)','이상징후(분기, 미조치)','성능감시','APR','담당자'];
+   if(view===3){headers.splice(5,2);headers.unshift('구독','호기','계통')}
+   content.innerHTML=table(headers,rows.map(d=>myDeviceRow(d,view===3)));
+ }
+}
+function openWindow(id){
+ const win=el(id);
+ if(win.open&&!win.contains(document.activeElement)&&id==='trendWin')win.close();
+ if(!win.open)win.showModal();
+ win.scrollTop=0;
+}
+const notices=new Map(),noticeHistory=[];
+const isAdmin=()=>el('person').value==='관리자';
+const ownerNames=[...new Set(devices.map(d=>d.owner))].sort();
+const curveKey=(model,key)=>model.id+'/'+key;
+const curveUnits=key=>[key==='slip'?'입력 유효전력 (kW)':'유량 (m³/h)',metrics[key]+(key==='head'?' (m)':' (%)')];
+function noticeLabel(key){
+ const entry=notices.get(key);
+ return 'Notice'+(entry?' · '+entry.status:'');
+}
+function dialogPage(title,body){
+ const win=el('noticeWin');
+ win.innerHTML=`<div class="spread"><h2 id="noticeTitle">${title}</h2><button data-action="close" aria-label="닫기">✕</button></div>${body}`;
+ openWindow('noticeWin');
+ return win;
+}
+function curveTable(model,key,series){
+ const [x,y]=curveUnits(key);
+ const points=model.design[key];
+ const request=curveKey(model,key);
+ const win=dialogPage(metrics[key]+' · 시험 데이터',`
+ <div class="spread">${deviceLink(model.id)}${isAdmin()?'':`<button class="tool primary" id="editCurve">${noticeLabel(request)}</button>`}</div>
+ <h3>등록 시험점 · 설계 곡선</h3>
+ ${table(['번호',x,y],points.map(([a,b],i)=>`<tr><td>${i+1}</td><td>${a}</td><td>${b}</td></tr>`))}
+ <h3>일평균 운전점 · ${el('span').selectedOptions[0].textContent}</h3>
+ ${typeof series==='string'?'<p>'+series+'</p>':table(['일자',x,y,'설계값','편차'],series.slice().reverse().map(p=>`<tr><td>${iso(p.date)}</td><td>${p.x.toFixed(2)}</td><td>${p.y.toFixed(2)}</td><td>${p.ref.toFixed(2)}</td><td>${(p.y-p.ref).toFixed(2)}</td></tr>`))}`);
+ if(!isAdmin())win.querySelector('#editCurve').onclick=()=>curveNotice(model,key);
+}
+function curveNotice(model,key){
+ const id=curveKey(model,key);
+ noticeEditor({id,d:selectedDevice,model,key,title:metrics[key]+' 시험점',before:model.design[key]});
+}
+function noticeWindow(d,s){
+ noticeEditor({id:sensorTag(d,s),d,s,title:s.name+' 설정치',before:s.limits});
+}
+function noticeEditor(item){
+ if(isAdmin())return;
+ const {id,d,s,key,before}=item;
+ const last=notices.get(id),pending=last?.status==='대기';
+ const proposed=pending?last.after:before;
+ const input=(name,value,label)=>`<input name="${name}" type="number" step="any" aria-label="${label} 요청값" value="${value??''}" placeholder="—" ${pending?'readonly':''} ${s?'':'required'}>`;
+ const fields=s?`<div class="limits">${limitKeys.map((k,i)=>`<label>${limitLabel(k,i)}<small>${before[k]??'—'}</small>${input(k,proposed[k],k)}</label>`).join('')}</div>`:
+ table(['번호',...curveUnits(key),...curveUnits(key).map(t=>'요청 '+t)],before.map(([x,y],i)=>`<tr><td>${i+1}</td><td>${x}</td><td>${y}</td><td>${input('x'+i,proposed[i][0],(i+1)+'번 X')}</td><td>${input('y'+i,proposed[i][1],(i+1)+'번 Y')}</td></tr>`));
+ dialogPage('Notice · '+item.title+' 변경 요청',`
+ <div>${deviceLink(d.id)}　${s?tagLink(d,s)+' ('+s.unit+')':d.name}</div>
+ <p id="lastResult"></p>
+ <form id="noticeForm"><small>${s?'위는 현재 설정치, 아래는 요청값입니다. 빈칸은 미설정입니다.':'수정하려는 시험점의 요청값을 변경하세요.'}</small>
+ ${fields}
+ <label>변경 사유<textarea name="reason" rows="3" maxlength="500" required ${pending?'readonly':''}></textarea></label>
+ <div role="alert"></div>
+ <div class="spread"><small>승인 시 반영되며 새로고침하면 초기화됩니다.</small>
+ ${pending?'<button type="button" data-action="close">확인</button>':'<button class="tool primary">요청 제출</button>'}</div></form>`);
+ const form=el('noticeForm');
+ el('lastResult').textContent=last?(pending?'검토 대기':'이전 요청 '+last.status)+' · '+last.person+' · '+(last.closed||last.time)+' '+(last.comment||''):'요청자　'+el('person').value+'　·　수신자　관리자';
+ if(pending)form.elements.reason.value=last.reason;
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(pending||isAdmin())return;
+  const reason=form.elements.reason.value.trim();
+  const error=text=>form.querySelector('[role=alert]').textContent=text;
+  const read=k=>form.elements[k].value===''?null:form.elements[k].valueAsNumber;
+  let after;
+  if(s){
+   after=Object.fromEntries(limitKeys.map(k=>[k,read(k)]));
+   const values=Object.values(after).filter(v=>v!==null);
+   if(!values.length||values.some((v,i)=>!Number.isFinite(v)||i>0&&v<=values[i-1]))return error('설정치를 하나 이상 입력하고 LL < L < NL < NH < H < HH 순서를 확인하세요.');
+  }else{
+   after=before.map((_,i)=>[read('x'+i),read('y'+i)]);
+   if(after.some(([x,y],i)=>!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||key!=='head'&&y>100||i&&x<=after[i-1][0]))return error('가로축은 오름차순, 값은 0 이상이며 효율과 슬립률은 100% 이하여야 합니다.');
+  }
+  if(JSON.stringify(before)===JSON.stringify(after))return error('변경할 값을 입력하세요.');
+  if(!reason)return error('변경 사유를 입력하세요.');
+  const entry={...item,after,reason,person:el('person').value,time:reportTime(),status:'대기'};
+  notices.set(id,entry);
+  noticeHistory.unshift(entry);
+  const button=s?el('modelBody').querySelector(`[data-action="notice"][data-signal="${d.metrics.indexOf(s)}"]`):el('charts').querySelector(`[data-metric="${key}"] .noticeBtn`);
+  button.textContent=noticeLabel(id);
+  noticeEditor(item);
+ };
+}
+function applyNotice(item){
+ const {d,s,model,key,after}=item;
+ if(!s){model.design[key]=after;return}
+ s.limits=after;
+ s.stage=limitStage(s.value,after);
+ s.state=severity[s.stage]===3?2:s.stage?1:0;
+ d.bad=d.metrics.filter(m=>m.state);
+ d.state=Math.max(...d.metrics.map(m=>m.state));
+ d.lead=d.metrics.reduce((a,b)=>b.state>a.state||b.state===a.state&&b.deviation>a.deviation?b:a);
+}
+function reviewNotice(item){
+ if(!isAdmin())return;
+ const {d,s,key,before,after,status}=item;
+ const pending=status==='대기';
+ const changes=s?limitKeys.filter(k=>before[k]!==after[k]).map(k=>[k+' ('+s.unit+')',before[k],after[k]]):
+ before.flatMap((pair,i)=>pair.flatMap((v,j)=>v===after[i][j]?[]:[[(i+1)+'번 '+curveUnits(key)[j],v,after[i][j]]]));
+ const win=dialogPage('Notice · '+item.title,`
+ <div>${deviceLink(d.id)}　${s?tagLink(d,s):d.name}</div>
+ <p>${item.person} · ${item.time}　${status==='대기'?'검토 대기':status+' · '+item.closed}</p>
+ ${table(['변경 항목','변경 전','요청값'],changes.map(row=>'<tr>'+row.map(v=>'<td>'+(v??'—')+'</td>').join('')+'</tr>'))}
+ <h3>변경 사유</h3><p class="requestReason"></p>
+ <form><label>처리 의견<textarea rows="3" maxlength="500" placeholder="반려 시 사유를 입력하세요." ${pending?'':'readonly'}></textarea></label>
+ ${pending?'<div class="flex"><button value="반려">반려</button><button value="승인" class="primary">승인 및 반영</button></div>':''}</form>`);
+ win.querySelector('.requestReason').textContent=item.reason;
+ const note=win.querySelector('textarea');
+ note.value=item.comment||'';
+ note.oninput=()=>note.setCustomValidity('');
+ win.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  if(!isAdmin()||item.status!=='대기'||!e.submitter)return;
+  const result=e.submitter.value,comment=note.value.trim();
+  if(result==='반려'&&!comment){note.setCustomValidity('반려 사유를 입력하세요.');note.reportValidity();return}
+  if(result==='승인')applyNotice(item);
+  Object.assign(item,{status:result,comment,closed:reportTime()});
+  win.close();renderAdmin();
+ };
+}
+function renderAdmin(){
+ if(!isAdmin())return go(0);
+ const root=el('workspace');
+ const n=noticeHistory.filter(r=>r.status==='대기').length;
+ root.innerHTML=`<div class="tabs"><button data-tab="0" class="${tab?'':'active'}">Notice 처리 · 대기 ${n}</button><button data-tab="1" class="${tab?'active':''}">담당자 지정</button></div><div id="adminPanel" class="mine"></div>`;
+ const panel=el('adminPanel');
+ if(!tab){
+  panel.innerHTML=noticeHistory.length?table(['요청 시각','요청자','기기','변경 대상','상태','처리 시각','검토'],noticeHistory.map((r,i)=>`<tr><td>${r.time}</td><td>${r.person}</td><td>${deviceName(r.d)}</td><td>${r.title}</td><td>${badge(r.status==='승인'?0:r.status==='대기'?1:2,r.status==='대기'?'검토 대기':r.status)}</td><td>${r.closed||'—'}</td><td><button data-review="${i}">${r.closed?'상세':'검토'}</button></td></tr>`)):'<div class="panel empty">접수된 Notice가 없습니다.</div>';
+  panel.onclick=e=>{if(e.target.dataset.review!==undefined)reviewNotice(noticeHistory[+e.target.dataset.review])};
+  return;
+ }
+ panel.innerHTML='<div class="bar"><label>설비 검색　<input type="search" placeholder="설비번호, 기기명, 담당자"></label><small role="status">담당자 변경은 즉시 반영됩니다.</small></div>'+table(['호기','계통','기기','템플릿','담당자'],devices.map(d=>`<tr><td>${d.plant}호기</td><td>${systems[d.leaf]}</td><td>${deviceName(d)}</td><td>${d.type}</td><td><select aria-label="${d.id} 담당자" data-owner="${d.i}">${ownerNames.map(name=>`<option ${d.owner===name?'selected':''}>${name}</option>`).join('')}</select></td></tr>`));
+ panel.querySelector('input').oninput=e=>devices.forEach((d,i)=>panel.querySelector('tbody').rows[i].hidden=![d.id,d.name,d.owner].join(' ').toLowerCase().includes(e.target.value.trim().toLowerCase()));
+ panel.onchange=e=>{
+  if(!isAdmin()||e.target.dataset.owner===undefined)return;
+  const d=devices[+e.target.dataset.owner];
+  d.owner=e.target.value;
+  panel.querySelector('[role=status]').textContent=d.id+' · '+d.owner+' 담당자로 지정했습니다.';
+ };
+}
+
+const bandColors=['#dc4557','#ef941f','#f8cc4b','#179858','#f8cc4b','#ef941f','#dc4557'];
+function limitColor(i){return bandColors[i<3?i:i+1]}
+function limitLabel(k,i){
+ return `<b style="--band:${limitColor(i)}">${k}</b>`;
+}
+function gauge(s){
+ const active=limitKeys.map((k,i)=>({i,value:s.limits[k]})).filter(p=>p.value!==null);
+ const values=active.map(p=>p.value);
+ const left=values[0],right=values.at(-1);
+ const gap=Math.max(1,Math.abs(left)*.1);
+ const min=active[0].i<3?left-2*((values[1]??left+gap)-left):Math.min(0,left-gap);
+ const max=right+2*(right-(values.at(-2)??right-gap));
+ const edges=[min,...values,max];
+ const colors=[...active.filter(p=>p.i<3).map(p=>p.i),3,...active.filter(p=>p.i>=3).map(p=>p.i+1)];
+ const widths=colors.map(i=>[15,9,9,34,9,9,15][i]);
+ if(active[0].i>=3)widths[widths.length-1]=18;
+ widths[colors.indexOf(3)]+=100-widths.reduce((a,b)=>a+b,0);
+ let pos=0;
+ const bands=widths.map((w,i)=>{
+  const a=edges[i],b=edges[i+1];
+  pos+=w*Math.min(1,Math.max(0,(s.value-a)/(b-a)));
+  return `<span style="flex:${w};background:${bandColors[colors[i]]}"></span>`;
+ }).join('');
+ return `<div class="gauge" title="${statusNames[s.state]} · ${s.value} ${s.unit}">${bands}<i style="left:${pos}%"></i></div>`;
+}
+function modelRow(d,name,i){
+ const no=i+1,s=d.metrics.find(m=>m.number===no);
+ if(!s)return `<tr class="offline"><td>${no}번</td><td>${name}</td><td>미연결</td><td>—</td><td>—</td><td>—</td>${isAdmin()?'':'<td>—</td>'}</tr>`;
+ const values=limitKeys.map(k=>`<span class="${s.stage===k?'hit':''}">${s.limits[k]??'—'}</span>`).join('');
+ return `<tr class="s${s.state}"><td>${no}번</td>
+ <td>${name}</td><td class="tag">${tagLink(d,s)}</td>
+ <td class="readingValue" aria-label="${s.value} ${s.unit} ${statusNames[s.state]} ${s.stage}">${s.value} ${s.unit}</td>
+ <td>${gauge(s)}</td><td><div class="limits">${values}</div></td>
+ ${isAdmin()?'':`<td><button class="noticeBtn" data-action="notice" data-signal="${d.metrics.indexOf(s)}">${noticeLabel(sensorTag(d,s))}</button></td>`}</tr>`;
+}
+function monitoringTime(time){
+ return new Date(time).toISOString().slice(0,16).replace('T',' ');
+}
+function monitoringSummary({events,quarter,summary,date}){
+ summary.textContent=`${iso(date)} 마감 · KST　·　전체 ${events.length}건　·　미확인 ${pending(events).length}건　·　ACK 완료 ${events.filter(e=>e.ack).length}건`;
+}
+function dailyReason(e){
+ const k=e.stage;
+ const label=['','정상범위','주의범위','경보범위'][severity[k]];
+ const direction=k.endsWith('L')?'미만':'초과';
+ return `${label}(${k}) ${direction}<br><small>${e.value} ${e.signal.unit} · 기준 ${(e.signal.closedLimits||e.signal.limits)[k]}</small>`;
+}
+function quarterReason(r){
+ return r.flags.map(f=>f==='경향 이상'?`경향 이상 · R² ${r.r.toFixed(4)}`:`상시감시 누적 · ${r.count}일`).join('<br>');
+}
+// 모델 뷰어와 트렌드는 같은 표, 검증, ACK 처리 및 이력 객체를 사용한다.
+const actionContexts=new WeakMap();
+function trendActions(d,event){
+ const quarter=!!event.result;
+ const title=quarter?'분기감시':'상시감시';
+ el('trendBody').insertAdjacentHTML('beforeend',`<div class="spread actionHeader"><h3>${title} · 사용자 조치</h3><small id="actionSummary" aria-live="polite"></small></div>
+ <div id="actionPanel" class="modelEvents"></div>`);
+ renderActions(d,quarter,[event],el('actionPanel'),el('actionSummary'));
+}
+function monitoringPanel(d,quarter=false){
+ renderActions(d,quarter,quarter?d.quarters:dailyFindings(d,d.reportDate),el(quarter?'quarterPanel':'monitorPanel'),el(quarter?'quarterSummary':'monitorSummary'));
+}
+function renderActions(d,quarter,events,panel,summary){
+ const context={events,quarter,summary,date:events[0]?.date??d.reportDate??cutoff};
+ actionContexts.set(panel,context);
+ const rows=events.map((event,i)=>{
+  const s=event.signal,name=sensorTemplates[d.type][s.number-1];
+  const label=name+' '+event.id;
+  const dates=quarter?`<td>${iso(event.start)}<br>~ ${iso(event.end)}</td><td>${quarterReason(event.result)}</td>`:
+   `<td>${monitoringTime(event.start).replace(' ','<br>')}</td>
+    <td>${event.rise?badge(1,'마감 시 지속'):monitoringTime(event.end).replace(' ','<br>')}</td><td>${dailyReason(event)}</td>`;
+  return `<tr data-event="${i}">
+   <td class="tag">${event.id}</td><td>${name}</td><td class="tag">${tagLink(d,s,event)}</td>${dates}
+   <td><select aria-label="${label} 타입" required>
+    <option value="">타입 선택</option><option>단순 조치</option><option>엔지니어링 검토</option>
+   </select></td>
+   <td class="actionNote"><small class="entryStatus" aria-live="polite">조치내역 미입력</small><textarea aria-label="${label} 사용자 조치" rows="2" maxlength="500" placeholder="조치 내용을 입력하세요" required></textarea></td>
+   <td><button class="tool primary" data-action="ack" aria-label="${label} ACK">ACK</button></td></tr>`;
+ });
+ const headers=['이상징후 ID','신호타입','태그명',...(quarter?['분기 구간']:['발생시간','종료시간']),'이상 사유','타입','사용자 조치','ACK'];
+ const empty=quarter&&!signals.some(t=>t[0]===d.id)?'분기감시 대상 신호가 없는 기기입니다.':'이 기간에 확인할 이상징후가 없습니다.';
+ panel.innerHTML=table(headers,rows.length?rows:[`<tr><td colspan="${headers.length}" class="empty">${empty}</td></tr>`]);
+ panel.querySelectorAll('[data-event]').forEach(row=>{
+  const event=events[row.dataset.event];
+  if(event.ack)showAcknowledgement(row,event);
+  else{
+   const note=row.querySelector('textarea');
+   note.oninput=()=>{
+    note.setCustomValidity('');
+    row.querySelector('.entryStatus').textContent=note.value.trim()?'조치내역 작성 중 · ACK 시 저장':'조치내역 미입력';
+   };
+  }
+ });
+ monitoringSummary(context);
+}
+function showAcknowledgement(row,event){
+ const [type,note,ack]=Array.from(row.cells).slice(-3);
+ type.textContent=event.type;
+ note.innerHTML='<small class="entryStatus saved">조치내역 입력 완료</small>';
+ note.append(event.note);
+ ack.innerHTML=badge(0,'ACK 완료')+'<br><small></small>';
+ ack.querySelector('small').textContent=event.person+' · '+event.ackTime;
+}
+function acknowledge(row){
+ const context=actionContexts.get(row.closest('.modelEvents'));
+ const event=context.events[row.dataset.event];
+ if(event.ack)return;
+ const type=row.querySelector('select'),note=row.querySelector('textarea');
+ if(!type.reportValidity())return;
+ note.setCustomValidity(note.value.trim()?'':'조치 내용을 입력하세요.');
+ if(!note.reportValidity())return;
+ Object.assign(event,{ack:true,type:type.value,note:note.value.trim(),person:el('person').value,ackTime:reportTime()});
+ for(const panel of document.querySelectorAll('dialog[open] .modelEvents')){
+  const current=actionContexts.get(panel);
+  const index=current?.events.indexOf(event)??-1;
+  if(index<0)continue;
+  showAcknowledgement(panel.querySelector(`[data-event="${index}"]`),event);
+  monitoringSummary(current);
+ }
+ if(view<=1||view===2&&tab!==0){
+  const pane=el('content').querySelector('.panel');
+  const scroll=pane&&[pane.scrollLeft,pane.scrollTop];
+  renderData();
+  if(scroll)el('content').querySelector('.panel').scrollTo(...scroll);
+ }
+}
+el('modelWin').append(el('perfPanel'),el('apr'));
+el('modelWin').addEventListener('close',()=>aprReset());
+function loadPerformance(){
+ showPerformance(models.find(model=>model.id===selectedDevice.id));
+}
+el('span').onchange=loadPerformance;
+function selectModelTab(button){
+ if(button.disabled)return;
+ if(button.id==='perfTab'&&!button.dataset.loaded){
+  loadPerformance();
+  button.dataset.loaded='true';
+ }
+ if(button.id==='aprTab'&&!button.dataset.loaded){
+  aprSubmit();
+  button.dataset.loaded='true';
+ }
+ const current=button.id==='currentTab';
+ for(const tabButton of el('modelBody').querySelectorAll('[role=tab]')){
+  const selected=tabButton===button;
+  tabButton.classList.toggle('currentTab',selected);
+  tabButton.setAttribute('aria-selected',selected);
+  tabButton.tabIndex=selected?0:-1;
+  el(tabButton.getAttribute('aria-controls')).hidden=!selected;
+ }
+ el('currentLegend').hidden=!current;
+ el('monitorSummary').hidden=button.id!=='monitorTab';
+ el('quarterSummary').hidden=button.id!=='quarterTab';
+}
+el('modelBody').addEventListener('keydown',e=>{
+ if(!e.target.matches('[role=tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();
+ const tabs=Array.from(el('modelBody').querySelectorAll('[role=tab]:enabled'));
+ const next=tabs.indexOf(e.target)+(e.key==='ArrowRight'?1:-1);
+ const button=e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs[(next+tabs.length)%tabs.length];
+ selectModelTab(button);
+ button.focus();
+});
+function modelWindow(d,date){
+ if(el('modelWin').open){
+  for(const id of ['trendWin','noticeWin'])el(id).close();
+  if(d===selectedDevice)return;
+ }
+ selectedDevice=d;
+ for(const panel of [el('perfPanel'),el('apr')]){
+  panel.hidden=true;
+  panel.scrollTop=0;
+ }
+ el('plot').replaceChildren();
+ aprReset();
+ const names=sensorTemplates[d.type];
+ const labelsRow=limitKeys.map(limitLabel).join('');
+ el('modelBody').innerHTML=`<div class="spread"><div class="flex">${machine(d)}<div><h2>${d.type}　${deviceLink(d.id,undefined,undefined,d.name+' · '+d.id)}</h2>
+ <small>${d.plant}　${d.desc}　담당자 ${d.owner}　연결 ${d.metrics.length} / ${names.length}개</small></div>${operationButton(d)}</div>
+ <div class="flex">
+ ${subscribed().has(d.i)?'':`<button data-action="subscribe" data-i="${d.i}">구독하기</button>`}</div></div>
+ <div class="flex modelTools"><div role="tablist" aria-label="모델 정보"><button class="plain currentTab" role="tab" data-action="modelTab" id="currentTab" aria-selected="true" aria-controls="currentPanel">현재상태</button>
+ <button class="plain" role="tab" data-action="modelTab" id="monitorTab" aria-selected="false" aria-controls="monitorPanel" tabindex="-1">상시감시</button>
+ <button class="plain" role="tab" data-action="modelTab" id="quarterTab" aria-selected="false" aria-controls="quarterPanel" tabindex="-1">분기감시</button>
+ <button class="plain optionalTab" role="tab" data-action="modelTab" id="perfTab" aria-selected="false" aria-controls="perfPanel" tabindex="-1" ${d.perf?'':'disabled title="성능평가 미지원"'}>성능평가</button>
+ <button class="plain optionalTab" role="tab" data-action="modelTab" id="aprTab" aria-selected="false" aria-controls="apr" tabindex="-1" ${d.apr?'':'disabled title="APR 미지원"'}>APR</button>
+ <button class="plain optionalTab" role="tab" id="aiTab" aria-selected="false" aria-controls="aiPanel" tabindex="-1" disabled>AI 분석</button></div>
+ <small id="quarterSummary" aria-live="polite" hidden></small>
+ <small id="monitorSummary" aria-live="polite" hidden></small>
+ <small id="currentLegend">운전구간　🟢 정상　🟡 주의　🔴 경보　▼ 현재값　·　— 미설정</small></div>`+
+ '<div role="tabpanel" id="currentPanel" aria-labelledby="currentTab">'+table(['번호','신호타입','태그명','현재값','운전구간',`<div style="text-align:center">설정치</div><div class="limits">${labelsRow}</div>`,...(isAdmin()?[]:['변경 요청'])],names.map((name,i)=>modelRow(d,name,i)))+'</div><div role="tabpanel" class="modelEvents" id="monitorPanel" aria-labelledby="monitorTab" hidden></div><div role="tabpanel" class="modelEvents" id="quarterPanel" aria-labelledby="quarterTab" hidden></div><div role="tabpanel" id="aiPanel" aria-labelledby="aiTab" hidden></div>';
+ const end=date??(view===2&&tab===2?periods[2][1]:cutoff);
+ d.reportDate=end;
+ d.quarters=quarterlyFindings(d,end);
+ monitoringPanel(d);
+ monitoringPanel(d,true);
+ const win=el('modelWin');
+ win.style.height='';
+ openWindow('modelWin');
+ win.style.height=win.getBoundingClientRect().height+'px';
+}
+function operationWindow(d,normal=false){
+ const flag=normalFlags.get(d.id);
+ const tags=normal?[{tag:flag.tag,name:'운전',values:Array.from({length:25},(_,i)=>flag.read(endDay-1+Math.floor((i+23)/24),(i+23)%24))}]:d.statusTags;
+ const hour=normal?23:nowKst().getUTCHours();
+ const ticks=Array.from({length:7},(_,i)=>(hour+4*i)%24);
+ el('trendBody').innerHTML=`<h2>${tags.map(t=>`<button class="plain ref" data-i="${d.i}" data-action="${normal?'normalFlag':'operation'}">${t.tag}</button>`+' / '+t.name+' 신호 (0·1)').join('<br>')}</h2>
+ <p>${deviceLink(d.id,undefined,undefined,d.id+' · '+d.name)} · ${normal?"APR 정상 운전 · "+iso(endDay)+" 23시까지 24시간":"최근 24시간 · 정비 신호 우선"} · 1 켜짐 / 0 꺼짐</p>
+ <svg viewBox="0 0 940 300" width="100%" fill="currentColor">
+ ${ticks.map((h,i)=>`<path d="M${90+134*i} 25v230" stroke="var(--line)"/><text x="${90+134*i}" y="282" text-anchor="middle">${h}시</text>`).join('')}
+ ${tags.map((t,j)=>`<g transform="translate(0 ${j*130})"><text x="10" y="73">${t.name}</text>
+ <text x="65" y="40">1</text><text x="65" y="110">0</text>
+ <path d="M90 35h804M90 105h804" stroke="var(--line)"/>
+ <path fill="none" stroke="${j?'#dc942f':'var(--brand)'}" stroke-width="3" d="${t.values.map((v,i)=>(i?'H'+(90+33.5*i)+'V':'M90 ')+(105-70*v)).join(' ')}"/></g>`).join('')}</svg>`;
+ openWindow('trendWin');
+}
+function trendLimits(limits,Y){
+ // 설정선은 실제 높이에 두고 라벨만 위에서 아래로 간격을 확보한다.
+ const rows=limits.slice().reverse();
+ let previous=0;
+ return rows.map(({key,value,color},i)=>{
+  const y=Y(value);
+  const label=Math.min(252-(rows.length-1-i)*24,Math.max(y,previous+24));
+  previous=label;
+  return `<g class="trendLimit">
+   <path d="M80 ${y}H860" stroke="${color}" stroke-width="1.8" stroke-dasharray="5 4"/>
+   <path d="M860 ${y}L878 ${label}" fill="none" stroke="${color}" stroke-width="1.5"/>
+   <rect x="878" y="${label-10}" width="34" height="20" rx="4" fill="${color}"/>
+   <text x="895" y="${label+4}" text-anchor="middle" font-weight="bold" style="fill:${key==='LL'||key==='HH'?'white':'#192434'}">${key}</text>
+   <text x="918" y="${label+4}" font-weight="bold">${value}</text></g>`;
+ }).join('');
+}
+function signalTrend(d,s,event=null){
+ const title=`<h2>${tagLink(d,s,event)} / ${sensorTemplates[d.type][s.number-1]} (${s.unit})</h2><p>${deviceLink(d.id,event?.date??event?.end,event?.result?'quarterTab':'monitorTab')}　${event?.id||''}　`;
+ const r=event?.result;
+ const thresholds=event?(s.closedLimits||s.limits):s.limits;
+ const limits=limitKeys.map((key,i)=>({key,value:thresholds[key],color:limitColor(i)}))
+  .filter(item=>Number.isFinite(item.value));
+ let points,span,caption,legend,tick,fit=[];
+ if(r){
+  points=r.points;
+  span=event.end-event.start;
+  tick=x=>iso(event.start+x).slice(5);
+  if(r.slope!==null)fit=[[0,r.intercept],[span,r.intercept+r.slope*span]];
+  caption=`분기감시 · ${iso(event.start)} 00:00 ~ ${iso(event.end)} 24:00 KST · 유효 ${r.n}일</p>
+   <div class="trendStats"><b>R² ${r.r===null?'산출 불가':r.r.toFixed(4)}</b><span>기울기 ${r.slope===null?'—':r.slope.toFixed(5)} / 일</span>
+   <span>상시감시 ${r.count}일 (단순 ${r.simple} · 엔지니어링 ${r.engineering})</span></div>`;
+  legend='일평균 실측선 · 보라색 점선은 선형 회귀선　|　R² ≥ 0.09 또는 상시감시 30일 이상';
+ }else if(event){
+  points=(event.samples||closedSamples(s)).map((v,i)=>[i,v]).filter(p=>Number.isFinite(p[1]));
+  span=24;
+  tick=x=>x+'시';
+  caption=`${iso(event.date)} 00:00 ~ 24:00 KST · ${event.occurrences}회 발생</p><b>${dailyReason(event).replace('<br>','　')}</b>`;
+  legend='시간별 실측값 · 붉은 점은 이탈 표본 · 색상별 가로 점선은 경보 설정치';
+ }else{
+  const vals=s.values.slice(24);
+  span=vals.length-1;
+  points=vals.map((v,i)=>[i,v]);
+  tick=x=>String(x).padStart(2,'0')+':00';
+  caption=`이상징후(현재) · 오늘 ${iso(monitoringStart/day+1)} 00:00 ~ ${tick(span)} KST　최소 ${Math.min(...vals)}　최대 ${Math.max(...vals)}</p>`;
+  legend='현재 상태 참고용 · 시간별 실측값 · 붉은 점은 이탈 표본 · 색상별 가로 점선은 경보 설정치';
+ }
+ const ys=[...points,...fit].map(p=>p[1]).concat(limits.map(item=>item.value));
+ const min=Math.min(...ys),max=Math.max(...ys),pad=(max-min)*.1||1;
+ const ticks=Array.from({length:Math.min(span,6)+1},(_,i)=>Math.round(span*i/Math.max(1,Math.min(span,6))));
+ const X=x=>80+x/Math.max(1,span)*780,Y=y=>250-220*(y-min+pad)/(max-min+2*pad);
+ const line=pts=>pts.map(([x,y])=>X(x)+','+Y(y)).join(' ');
+ el('trendBody').innerHTML=title+caption+`
+ <svg viewBox="0 0 995 300" width="100%" fill="currentColor" font-size="13">
+ ${Array.from({length:5},(_,i)=>min-pad+i*(max-min+2*pad)/4).map(v=>`<path d="M80 ${Y(v)}h780" stroke="var(--line)"/><text x="72" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`).join('')}
+ ${ticks.map(x=>`<text x="${X(x)}" y="278" text-anchor="middle">${tick(x)}</text>`).join('')}
+ ${trendLimits(limits,Y)}
+ <polyline points="${line(points)}" fill="none" stroke="var(--brand)" stroke-width="2"/>
+ ${points.map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${r?2.6:4}" fill="${!r&&limitStage(y,thresholds)?'#df4556':'var(--brand)'}"><title>${r?iso(event.start+x):tick(x)} · ${+y.toFixed(3)} ${s.unit}</title></circle>`).join('')}
+ ${fit.length?`<line class="regression" x1="80" y1="${Y(fit[0][1])}" x2="860" y2="${Y(fit[1][1])}" stroke="var(--purple)" stroke-width="3" stroke-dasharray="9 5"/>`:''}</svg><small>${legend}</small>`;
+ if(event)trendActions(d,event);
+ openWindow('trendWin');
+}
+function trendWindow(d,index,yesterday=false){
+ const s=d.metrics[index]||d.lead;
+ const event=yesterday?d.events.find(e=>e.signal===s&&e.date===monitoringStart/day):null;
+ signalTrend(d,s,event);
+}
+function go(v){
+ view=v;tab=0;filter=4;node=query=typeFilter='';render();
+}
+const contextMenu=el('contextMenu');
+const equipmentOptions=['모델뷰어 조회','설비정보 조회','통지발행','통지 이력조회','오더발행','오더 이력조회','관련문서'];
+const signalOptions=['트렌드 조회','신호 정보 조회','연관 모델 조회'];
+const menuTargets='button[data-action="model"]:not(.foot button),button[data-action="trend"],button[data-action="normalFlag"],button.ref[data-action="operation"]';
+function deviceFor(target){
+ const id=target.dataset.device;
+ return id?devices.find(d=>d.id===id):devices[+target.closest('[data-i]')?.dataset.i]||selectedDevice;
+}
+function showSignalInfo(d,target){
+ const a=target.dataset,analog=a.action==='trend';
+ const s=analog?(d.metrics[+a.signal]||d.lead):d.statusTags.find(t=>t.tag===target.textContent);
+ const tag=analog?sensorTag(d,s):target.textContent;
+ const description=analog?sensorTemplates[d.type][s.number-1]:s?.name||'APR 정상 운전';
+ const fields=[['태그명',tag],['신호 설명',d.name+' · '+description],['소스',d.plant+'호기 DCS (가상)'],['신호 타입',analog?s.name+' · 아날로그':'상태 · 디지털'],['단위',analog?s.unit:'무차원 (0 / 1)'],['설비번호',d.id]];
+ el('signalDetails').innerHTML=fields.map(([key,value])=>`<dt>${key}</dt><dd>${value}</dd>`).join('');
+ openWindow('signalInfo');
+}
+let sapTimer;
+function sapMessage(source){
+ const toast=el('sapToast');
+ (source.closest('dialog')||document.body).append(toast);
+ toast.hidden=false;
+ clearTimeout(sapTimer);
+ sapTimer=setTimeout(()=>toast.hidden=true,5000);
+}
+function openContext(target,event){
+ const a=target.dataset,d=deviceFor(target),equipment=a.action==='model';
+ const options=equipment?equipmentOptions:signalOptions;
+ contextMenu.innerHTML=options.map((text,i)=>`<button type="button" role="menuitem" data-choice="${i}">${text}</button>`).join('');
+ contextMenu.setAttribute('aria-label',equipment?'기기 메뉴':'신호 메뉴');
+ contextMenu.onclick=e=>{
+  const button=e.target.closest('[data-choice]');
+  if(!button){
+   if(e.target===contextMenu)contextMenu.close();
+   return;
+  }
+  contextMenu.close();
+  const choice=+button.dataset.choice;
+  if(equipment){
+   if(choice)return sapMessage(target);
+   return viewModel(d,a);
+  }
+  if(choice===1)return showSignalInfo(d,target);
+  if(choice===2)return modelWindow(d,a.end?+a.end:undefined);
+  if(a.action==='trend')openSignalTrend(d,a);
+  else operationWindow(d,a.action==='normalFlag');
+ };
+ const rect=target.getBoundingClientRect();
+ const x=event.clientX||rect.left,y=event.clientY||rect.bottom;
+ contextMenu.style.left=contextMenu.style.top='0px';
+ contextMenu.showModal();
+ contextMenu.style.left=Math.max(6,Math.min(x,innerWidth-contextMenu.offsetWidth-8))+'px';
+ contextMenu.style.top=Math.max(6,Math.min(y,innerHeight-contextMenu.offsetHeight-8))+'px';
+}
+function viewModel(d,a){
+ modelWindow(d,a.date?+a.date:undefined);
+ if(a.modelTab)selectModelTab(el(a.modelTab));
+}
+contextMenu.onkeydown=e=>{
+ const buttons=[...contextMenu.children];
+ const i=buttons.indexOf(document.activeElement);
+ const index={ArrowDown:(i+1)%buttons.length,ArrowUp:(i+buttons.length-1)%buttons.length,Home:0,End:buttons.length-1}[e.key];
+ if(index!==undefined){e.preventDefault();buttons[index].focus()}
+};
+document.addEventListener('contextmenu',e=>{
+ const target=e.target.closest(menuTargets);
+ if(!target)return;
+ e.preventDefault();
+ openContext(target,e);
+});
+function toggleSub(i){
+ const mine=subscribed();
+ if(mine.has(i))mine.delete(i);else mine.add(i);
+ const control=document.querySelector(`[data-sub="${i}"]`);
+ if(view!==3)renderData();
+ else if(control)control.checked=mine.has(i);
+}
+document.addEventListener('change',e=>{
+ if(e.target.dataset.sub!==undefined)toggleSub(+e.target.dataset.sub);
+});
+document.addEventListener('click',e=>{
+ const target=e.target.closest('[data-action],[data-view],[data-filter],[data-node],[data-tab]');
+ if(!target)return;
+ const a=target.dataset;
+ if(a.view!==undefined)return go(+a.view);
+ if(a.node!==undefined){node=a.node;el('main').scrollTop=0;el('pbs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.node===node));return renderData()}
+ if(a.tab!==undefined){tab=+a.tab;return render()}
+ if(a.filter!==undefined){filter=+a.filter;el('main').scrollTop=0;return render()}
+ if(target.matches(menuTargets)&&!e.target.closest('.spark'))return openContext(target,e);
+ const d=deviceFor(target);
+ switch(a.action){
+  case 'printLedger':window.print();break;
+  case 'reset':go(view);break;
+  case 'close':target.closest('dialog').close();break;
+  case 'model':viewModel(d,a);break;
+  case 'subscribe':if(!subscribed().has(d.i)){toggleSub(d.i);target.remove()}break;
+  case 'normalFlag':operationWindow(d,true);break;
+  case 'modelTab':selectModelTab(target);break;
+  case 'ack':acknowledge(target.closest('[data-event]'));break;
+  case 'notice':noticeWindow(d,d.metrics[+a.signal]);break;
+  case 'pin':focusSensor(a.no);break;
+  case 'template':sensorWindow(d);break;
+  case 'operation':operationWindow(d);break;
+  case 'trend':openSignalTrend(d,a);break;
+  case 'performance':modelWindow(d);selectModelTab(el('perfTab'));break;
+  case 'predict':modelWindow(d);selectModelTab(el('aprTab'));break;
+ }
+});
+el('person').onchange=()=>go(view);
+window.addEventListener('resize',()=>{if(view===0)renderData()});
+render();
+</script>
+</html>
