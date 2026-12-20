@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+const browserTheme=window.matchMedia('(prefers-color-scheme: dark)');
+document.documentElement.dataset.theme=browserTheme.matches?'dark':'light';
+</script>
 <title>my 발전소 · 기기 성능감시</title>
 <style>
 body{background:var(--canvas);color:var(--ink);font:16px/1.6 "Malgun Gothic",sans-serif;margin:5vw auto;padding:0 4%;max-width:1180px}
@@ -15,12 +20,12 @@ button[aria-pressed=true]:not(#theme){background:var(--selection);color:var(--br
 <style>
 *{box-sizing:border-box}
 :root{
- color-scheme:light;--ink:#242424;--muted:#5b5b5b;--line:#dedede;--brand:#005fb8;--accent:#0078d4;
+ color-scheme:only light;--ink:#242424;--muted:#5b5b5b;--line:#dedede;--brand:#005fb8;--accent:#0078d4;
  --canvas:#f3f3f3;--surface:#fff;--raised:#f6f6f6;--hover:#eaeaea;--selection:#e3efff;--control:#c8c8c8;
  --purple:#6941a5;--purpleBg:#f0ebfb;--green:#13733a;--greenBg:#e4f5e9
 }
 :root[data-theme=dark]{
- color-scheme:dark;--ink:#f3f8ff;--muted:#c3d5e7;--line:#455f78;--brand:#96d4ff;--accent:#096cb6;
+ color-scheme:only dark;--ink:#f3f8ff;--muted:#c3d5e7;--line:#455f78;--brand:#96d4ff;--accent:#096cb6;
  --canvas:#091522;--surface:#13263a;--raised:#203b52;--hover:#294762;--selection:#1b4267;--control:#7996b1;
  --red:#ffabb4;--barBefore:#c2d1e2;--barAfter:#73cfff;--trendAlarm:#ff8798;--trendLabel:#13263a;
  --purple:#d2baff;--purpleBg:#37365b;--green:#79e5a9;--greenBg:#164537
@@ -98,6 +103,8 @@ button.primary:hover:not(:disabled){background:#0067b8;color:white;border-color:
 #main tr:hover td{background:var(--hover)}
 #main input[role=switch]{appearance:none;vertical-align:middle;width:36px;height:21px;margin:0;border:0;padding:3px;border-radius:20px;background:#767676;cursor:pointer}
 #main input[role=switch]:checked{background:var(--accent)}
+#main input[role=switch]:disabled{cursor:not-allowed}
+#main .columns .autoSub{display:block;color:var(--brand);font-weight:600}
 #main input[role=switch]::before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .16s}
 #main input[role=switch]:checked::before{transform:translateX(15px)}
 #main input[role=switch]:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
@@ -298,10 +305,11 @@ button.plain.totalLink{color:var(--brand);text-decoration:underline;text-underli
 .ledgerTop{gap:20px}
 .ledgerMeta{font-size:13px;color:var(--muted)}
 .alertList .panel{max-height:calc(100dvh - 355px);min-height:220px}
+#ownerOverview{border-collapse:separate;border-spacing:0}
 #ownerOverview thead{position:sticky;top:0;z-index:2}
 #ownerOverview th{position:static}
 #ownerOverview :is(td,th){text-align:center;font-variant-numeric:tabular-nums}
-#ownerOverview :is([colspan],tbody td:nth-child(3),tbody td:nth-child(6),tbody td:last-child,thead tr+tr th:nth-child(3n+1)){border-left:1px solid var(--line)}
+#ownerOverview :is(thead tr:first-child th:nth-child(n+3),tbody td:nth-child(3),tbody td:nth-child(6),tbody td:last-child,thead tr+tr th:nth-child(3n+1)){border-left:1px solid var(--line)}
 #ownerOverview button{min-width:34px;padding:5px;font-size:14px}
 #ownerOverview button[data-review-filter=pending]{color:var(--tone,var(--red,#c44848))}
 .alertList th{position:sticky;top:0;z-index:1}
@@ -386,6 +394,10 @@ button.plain.totalLink{color:var(--brand);text-decoration:underline;text-underli
 #reportWin{width:min(920px,94vw);max-height:92dvh;padding:0;font-size:14px}
 #reportWin[open]{display:flex;flex-direction:column;overflow:hidden}
 #reportWin .rBar{flex:none}
+.rOpinions .opinion{border-bottom:1px solid var(--line);padding:10px 0}
+.rOpinions .rField{margin-top:12px}
+.rOpinions .spread{gap:8px;flex-wrap:wrap}
+.rOpinions .rValue{margin:4px 0}
 #reportWin .rBar button{font-size:13px;padding:6px 10px}
 #reportWin .rBody :is(h2,h3){font-size:16px;margin:3px 0 6px}
 #reportWin .rBody h2{font-size:18px}
@@ -448,6 +460,81 @@ button.plain.totalLink{color:var(--brand);text-decoration:underline;text-underli
  #reportPrint .rGrid{grid-template-columns:1fr 1fr}
  #reportPrint svg{max-height:210px}
 }
+#dailyBrief{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap;padding:14px 18px;margin-bottom:16px;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:12px;background:linear-gradient(110deg,var(--selection),var(--surface) 58%)}
+#dailyBrief h2,.insight h3{display:flex;align-items:center;gap:7px;font-size:16px;margin:0}
+#dailyBrief .ico,.insight .ico{color:var(--brand)}
+#dailyBrief .briefText{flex:1 1 460px;line-height:1.9}
+#dailyBrief button{font-size:13px}
+#dailyBrief .briefJump{color:var(--brand);background:var(--surface);font-weight:600}
+#dailyBrief .briefText b{color:var(--tone,var(--ink))}
+.dashboardGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,23vw,420px);align-items:start;gap:36px;position:relative}
+.dashboardGrid::before{content:"";position:absolute;top:0;bottom:0;right:calc(clamp(340px,23vw,420px) + 18px);width:1px;background:var(--control)}
+.dashboardGrid .bar{min-height:41px}
+.dashboardGrid .bar{margin-bottom:14px}
+.dashboardGrid .stats{margin-bottom:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#deviceSearch{justify-content:center;color:var(--brand)}
+.stats #deviceSearch,.stats #query{grid-column:-2/-1;justify-self:end;width:min(86%,160px)}
+.stats #query{min-width:0;height:100%;border-radius:13px}
+@media(max-width:700px){.dashboardGrid .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1051px) and (max-width:1250px){.stats .stat span{font-size:13px}.stats .stat em{font-size:18px}.dashboardGrid .stats .stat{padding:4px}}
+@media(min-width:1051px){
+ .dashboardGrid .stats{grid-template-columns:repeat(max(6,var(--cols)),minmax(0,1fr));height:64px;margin-bottom:14px;gap:14px}
+ .stats .stat{padding:4px 10px;gap:7px}
+ .stats .stat em{font-size:24px}
+ .stats .stat .ico{width:28px;height:28px;padding:5px}
+ .dashboardGrid .bar{height:43px}
+
+ #analysisBody{padding-top:calc(43px + 14px + 64px + 14px)}
+ #analysisBody .analysisTitle{margin-bottom:-5px}
+ #analysisBody .dailyChart{display:flex;flex-direction:column;min-height:var(--first-card-height,0px)}
+ .dailyChart .dayBars{flex:1 0 102px}
+}
+.dashboardGrid #content{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:20px 14px}
+.dashboardGrid #content>.empty{grid-column:1/-1}
+.ownerGroup{min-width:0;grid-column:span var(--span);display:flex;flex-direction:column}
+.ownerGroup .cards{flex:1;grid-template-columns:repeat(var(--span),minmax(0,1fr))}
+.ownerGroup h3,.analysisTitle{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:15px;line-height:23px}
+.ownerGroup h3::after,.analysisTitle::after{content:"";flex:1;height:1px;background:var(--line)}
+.ownerGroup h3 small{font-weight:500}
+.ownerGroup.mineFirst h3,.analysisTitle{color:var(--brand)}
+.ownerGroup.mineFirst h3::after,.analysisTitle::after{background:var(--brand);opacity:.45}
+@media(min-width:1051px) and (max-width:1350px){
+ .dashboardGrid .stats .stat .ico{display:none}
+ .dashboardGrid .stats .stat{gap:5px;padding:4px 8px}
+}
+#analysisToggle{display:none}
+#analysisBody{display:grid;gap:14px}
+.insight{padding:15px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0}
+.insight .spread{gap:6px;flex-wrap:wrap}
+.insight h3{font-size:15px}
+.insight small{font-size:12px}
+.insight .insightRow{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:9px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.insight .insightRow:hover,.insight .insightRow:focus-visible{background:var(--raised);color:var(--brand)}
+.insight .insightRow:first-of-type{margin-top:9px}
+.insight .serviceDelta{font-size:12px}
+.insight h3{line-height:1.9}
+.insightRow b{font-size:13px}
+.insight .insightRow small{display:block;margin-top:2px}
+.insight .insightRow .serviceDelta{font-size:12px}
+.insight details summary{cursor:pointer;color:var(--brand);padding:5px 0;font-size:13px}
+.insight p{margin:10px 0 0;font-size:13px}
+.dayBars{display:flex;height:102px;margin:10px 0 5px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 calc(50% - 1px),var(--line) calc(50% - 1px) 50%)}
+.dayBars button{display:flex;align-items:end;justify-content:center;flex:1;min-width:0;background:none;border:0;border-radius:2px;padding:0 1px}
+.dayBars i{display:block;width:100%;max-width:18px;background:var(--brand);opacity:.67;border-radius:3px 3px 0 0}
+.dayBars button:is(:last-child,:focus-visible,:hover) i{opacity:1}
+.dayBars button:is(:focus-visible,:hover) i{background:var(--purple)}
+#dayReading{color:var(--brand);font-weight:bold}
+@media(max-width:1050px){
+ .dashboardGrid{display:flex;flex-direction:column;gap:12px}
+ .dashboardGrid>*{width:100%}
+ .dashboardGrid::before{display:none}
+ #dashAnalysis{order:-1;border-bottom:1px solid var(--control);padding-bottom:12px}
+ #analysisToggle{display:block;width:100%;text-align:left;color:var(--brand);font-weight:bold}
+ #analysisToggle[aria-expanded=false]+#analysisBody{display:none}
+ .analysisTitle{grid-column:1/-1;margin-bottom:0}
+ #analysisBody{margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+ #dailyBrief{gap:6px;padding:12px}
+}
 @page{size:A4 landscape;margin:12mm}
 @media print{
  body:has(#ledger) :is(#mast,#heading,.tabs,.ledgerControls,dialog){display:none!important}
@@ -472,13 +559,9 @@ function applyTheme(dark){
   themeButton.setAttribute('aria-pressed',String(dark));
   themeButton.title=dark?'밝은 테마로 전환':'어두운 테마로 전환';
 }
-let initialDark=false;
-try{initialDark=localStorage.getItem('myBaljeonso.theme')==='dark'}catch{}
-applyTheme(initialDark);
-themeButton.onclick=()=>{
-  applyTheme(document.documentElement.dataset.theme!=='dark');
-  try{localStorage.setItem('myBaljeonso.theme',document.documentElement.dataset.theme)}catch{}
-};
+applyTheme(browserTheme.matches);
+browserTheme.addEventListener('change',event=>applyTheme(event.matches));
+themeButton.onclick=()=>applyTheme(document.documentElement.dataset.theme!=='dark');
 </script>
 <div id="menu"></div><div id="tasks" class="flex" aria-live="polite"></div><div class="account flex"><time id="clock" title="한국 표준시"></time><label class="flex">사용자<select id="person"><option>김도윤</option><option>이서연</option><option>관리자</option></select></label></div></div>
 <main id="main"><div id="heading" class="spread"></div><div id="workspace"></div>
@@ -1136,7 +1219,9 @@ const statusNames=['정상','주의','경보','판정 불가','전체'];
 const labels={PPHC:'수평펌프',PPVT:'수직펌프',MTMV:'유도전동기'};
 const systems={431:'RCS',432:'응축수',433:'복수',441:'기기 냉각수',442:'해수 냉각',451:'보조 냉각수'};
 const profiles=[new Set([0,1,2,3,4,6,12,15,27,28,30,33,36,39,46,51]),new Set([0,3,7,11,14,19,28,40]),new Set()];
-const subscribed=()=>profiles[el('person').selectedIndex];
+const manualSubscriptions=()=>profiles[el('person').selectedIndex];
+const isAssigned=d=>d.owner===el('person').value;
+const isSubscribed=d=>isAssigned(d)||manualSubscriptions().has(d.i);
 let view=0,tab=0,filter=4,node='',query='',typeFilter='',selectedDevice;
 const nowKst=()=>new Date(Date.now()+32400000);
 function updateClock(){
@@ -1316,13 +1401,146 @@ function currentLevels(d){
 function assignedDevices(owner){
  return devices.filter(d=>d.owner===owner);
 }
+function taskCounts(data){
+ return [d=>d.events,d=>quarterlyFindings(d,cutoff)].map(events=>
+  data.reduce((sum,d)=>sum+pending(events(d)).length,0));
+}
+function openDashboardLedger(kind,start,end,unresolved){
+ view=2;tab=kind;reviewFilter='';onlyPending=unresolved;
+ scopeOwner=isAdmin()?allDeviceScope:el('person').value;
+ periods[kind]=[start,end];
+ render();
+}
+function dailyChart(days,previous){
+ const max=Math.max(1,...days),total=days.reduce((a,b)=>a+b,0);
+ const bars=days.map((n,i)=>{
+  const date=cutoff-29+i,label=iso(date)+' · '+n+'건';
+  return `<button data-day="${date}" aria-label="${label} 상시감시 대장" title="${label}"><i style="height:${n?100*n/max:0}%;${n?'':'min-height:2px;background:var(--control)'}"></i></button>`;
+ }).join('');
+ return `<div class="insight dailyChart"><div class="spread"><h3>${icon('chart')}상시감시 발생 추이</h3><button class="plain totalLink" id="monthLedger">30일 합계 ${total}건</button></div>
+ <div class="spread"><small>직전 30일 ${previous}건</small>${serviceDelta(previous,total,true)}</div>
+ <div class="dayBars">${bars}</div><div class="spread"><small>${iso(cutoff-29).slice(5)}</small><small id="dayReading">${iso(cutoff)} · ${days.at(-1)}건</small><small>${iso(cutoff).slice(5)}</small></div></div>`;
+}
+function serviceAttention(data){
+ const rows=[];
+ let latestService;
+ for(const d of data){
+  const date=serviceDate(d),days=serviceDays(date).available;
+  if(!days)continue;
+  if(!latestService||date>serviceDate(latestService))latestService=d;
+  const changes=[];
+  for(const quarter of [false,true]){
+   const before=occurrenceGroups(d,date-days+1,date,quarter);
+   const after=occurrenceGroups(d,date+1,date+days,quarter);
+   const previous=new Set(before.map(r=>r.signal.number));
+   const added=new Set(after.filter(r=>!previous.has(r.signal.number)).map(r=>r.signal.number));
+   if(after.length<=before.length&&!added.size)continue;
+   changes.push(`<div class="spread"><small>${quarter?'분기':'상시'} ${before.length} → ${after.length}건</small>${after.length>before.length?serviceDelta(before.length,after.length,true):''}</div>`+
+    (added.size?`<small>신규 신호 ${added.size}개</small>`:''));
+  }
+  if(changes.length)rows.push({date,html:`<button class="insightRow" data-action="totals" data-i="${d.i}"><b>${d.name} · ${d.id}</b><small>정비 ${iso(date)} · 전후 각 ${days}일</small>${changes.join('')}</button>`});
+ }
+ rows.sort((a,b)=>b.date-a.date);
+ return `<div class="insight"><div class="spread"><h3>${icon('pulse')}정비 후 관심 기기</h3><small>${rows.length}대</small></div>
+ <small>동일 기간 대비 건수 증가 또는 신규 신호 발생</small>
+ ${rows.length?rows.slice(0,3).map(x=>x.html).join(''):'<p>비교 가능한 기기 중 해당 설비가 없습니다.</p>'}
+ ${!rows.length&&latestService?`<button class="insightRow" data-action="totals" data-i="${latestService.i}"><small>최근 정비 · ${iso(serviceDate(latestService))}</small><b>${latestService.name} · ${latestService.id} 비교 →</b></button>`:''}
+ ${rows.length>3?`<details><summary>나머지 ${rows.length-3}대 보기</summary>${rows.slice(3).map(x=>x.html).join('')}</details>`:''}</div>`;
+}
+function dashboardReports(data){
+ const user=reportUser();
+ const items=[];
+ for(const r of sharedReports()){
+  const comment=r.author===user?r.comments.filter(c=>c.author!==user).at(-1):null;
+  const direct=data.includes(r.d)||r.links.some(x=>data.includes(x.d));
+  const important=r.level!=='일반'&&data.some(d=>d.type===r.d.type);
+  if(!comment&&!direct&&!important)continue;
+  const time=[comment?.time,r.history.find(h=>h.action.includes('공유'))?.time,r.created].filter(Boolean).sort().at(-1);
+  const label=comment?'내 글에 기술 의견 · '+comment.author:direct?r.level+' · '+r.author:'동일 유형 · '+r.level;
+  items.push({time,html:`<button class="insightRow totalLink" data-action="report" data-id="${r.e.id}"><b>${reportEsc(r.title)}</b><small>${time.slice(0,10)}　${label}</small></button>`});
+ }
+ items.sort((a,b)=>b.time.localeCompare(a.time));
+ return `<div class="insight"><div class="spread"><h3>${icon('paper')}최근 공유 리포트</h3><button class="plain totalLink" data-view="5">전체 보기</button></div>
+ ${items.length?items.slice(0,3).map(x=>x.html).join(''):'<p>관련 공유 리포트가 없습니다.</p>'}</div>`;
+}
+function renderBriefing(){
+ if(view!==0)return;
+ const data=isAdmin()?devices:assignedDevices(el('person').value);
+ const scope=isAdmin()?'전체 기기':'담당 기기';
+ const [daily,quarter]=taskCounts(data);
+ const previous=ledgerRecords(data,false,[cutoff-59,cutoff-30]).length;
+ const days=Array(30).fill(0);
+ let oldest;
+ for(let date=cutoff-29;date<=cutoff;date++){
+  for(const d of data){
+   const events=dailyFindings(d,date);
+   days[date-cutoff+29]+=events.length;
+   if(!oldest&&cutoff+1-date>7){
+    const kind=pending(events).length?1:pending(quarterlyFindings(d,date)).length?2:0;
+    if(kind)oldest={date,kind,d};
+   }
+  }
+ }
+ const status=level=>data.filter(d=>d.state===level).length;
+ el('dailyBrief').innerHTML=`<div><h2>${icon('pulse')}${el('person').value}님의 일일 브리핑</h2><small>${scope} ${data.length}대 · 규칙 기반 요약</small></div>
+ <div class="briefText">현재 <b class="s2">경보 ${status(2)}대</b> · <b class="s1">주의 ${status(1)}대</b>　어제 마감 미조치
+ <button class="plain totalLink" data-brief-kind="1">상시 ${daily}건</button> · <button class="plain totalLink" data-brief-kind="2">분기 ${quarter}건</button>
+ <br><small>${oldest?`최근 30일 중 가장 오래된 미조치 · ${oldest.d.name} (${oldest.d.id}) · ${oldest.kind===1?'상시':'분기'} ${cutoff+1-oldest.date}일 경과`:'최근 30일 중 7일을 넘긴 미조치가 없습니다.'}</small></div>
+ ${oldest?'<button class="briefJump" id="oldestFinding">장기 미조치 확인 →</button>':''}`;
+ for(const b of el('dailyBrief').querySelectorAll('[data-brief-kind]'))b.onclick=()=>openDashboardLedger(+b.dataset.briefKind,cutoff,cutoff,true);
+ if(oldest)el('oldestFinding').onclick=()=>viewModel(oldest.d,{date:oldest.date,modelTab:oldest.kind===1?'monitorTab':'quarterTab'});
+ el('analysisBody').innerHTML=`<h3 class="analysisTitle">${scope} 분석</h3>`+dailyChart(days,previous)+serviceAttention(data)+dashboardReports(data);
+ el('monthLedger').onclick=()=>openDashboardLedger(1,cutoff-29,cutoff,false);
+ for(const b of el('analysisBody').querySelectorAll('[data-day]')){
+  const date=+b.dataset.day;
+  b.onmouseenter=b.onfocus=()=>el('dayReading').textContent=b.title;
+  b.onclick=()=>openDashboardLedger(1,date,date,false);
+ }
+ const toggle=el('analysisToggle');
+ toggle.onclick=()=>{
+  const expand=toggle.getAttribute('aria-expanded')!=='true';
+  toggle.setAttribute('aria-expanded',String(expand));
+  toggle.textContent=expand?'분석 접기 ▴':'분석 펼치기 ▾';
+ };
+}
 function renderTasks(){
  const mine=assignedDevices(el('person').value);
- const counts=[d=>d.events,d=>quarterlyFindings(d)].map(events=>
-  mine.reduce((total,d)=>total+pending(events(d)).length,0));
+ const counts=taskCounts(mine);
  el('tasks').innerHTML=icon('bell')+'내 미조치 '+counts.map((n,i)=>
   `<button data-action="tasks" data-kind="${i+1}" title="내 담당 기기 · 어제 마감 미조치 조회">${i?'분기':'상시'}감시 <b class="s${n?2:3}">${n}건</b></button>`).join('');
 }
+function groupedCards(rows,cols){
+ const mine=el('person').value;
+ const groups=new Map();
+ for(const d of rows){
+  if(!groups.has(d.owner))groups.set(d.owner,[]);
+  groups.get(d.owner).push(d);
+ }
+ const owners=[...groups.keys()].sort((a,b)=>Number(b===mine)-Number(a===mine)||a.localeCompare(b,'ko'));
+ const parts=[];
+ let free=cols;
+ for(const owner of owners){
+  const items=groups.get(owner),own=owner===mine;
+  for(let offset=0;offset<items.length;){
+   // 온전한 여러 행은 한 제목으로 묶고, 다른 담당자와 나누는 행만 분리한다.
+   const remaining=items.length-offset;
+   const count=free===cols&&remaining>=cols?remaining-remaining%cols:Math.min(free,remaining);
+   const span=Math.min(count,cols);
+   const label=offset?'계속':items.length+'대';
+   parts.push(`<div class="ownerGroup${own?' mineFirst':''}" style="--span:${span}">
+    <h3>${own?'내 담당 기기 · ':''}${owner}<small>${label}</small></h3>
+    <div class="cards">${items.slice(offset,offset+count).map(card).join('')}</div></div>`);
+   offset+=count;
+   free=free===span?cols:free-span;
+  }
+ }
+ return parts.join('');
+}
+const firstCardSize=new ResizeObserver(entries=>{
+ for(const {target} of entries){
+  if(target.isConnected)el('analysisBody').style.setProperty('--first-card-height',target.getBoundingClientRect().height+'px');
+ }
+});
 function card(d){
  const s=d.lead,counts=monitoringCounts(d);
  return `<article class="card s${d.state}" data-action="model" data-i="${d.i}">
@@ -1344,16 +1562,41 @@ function render(){
  el('heading').innerHTML=`<div class="flex"><h1>${screens[view]}</h1><small>가상 데이터　${snapshotKst.toISOString().slice(0,13).replace('T',' ')}:00 KST 기준</small></div>${view===0?'<button class="tool primary" data-view="3">＋ 구독 관리</button>':''}`;
  if(view===5)return renderReports();
  if(view===4)return renderAdmin();
- const mine=devices.filter(d=>subscribed().has(d.i));
+ const mine=devices.filter(isSubscribed);
  const stats=[4,0,1,2,3].map(s=>`<button data-filter="${s}" class="stat s${s} ${s===filter?'active':''}">${icon(['check','alert','bell','dash','box'][s])}<span>${s===4?'구독 기기':statusNames[s]}</span><em>${mine.filter(d=>s===4||d.state===s).length}</em></button>`).join('');
- const tools=`<div class="bar"><h2 id="resultCount"></h2><div class="flex"><select id="typeFilter" aria-label="기기 유형"><option value="">전체 유형</option>${Object.entries(labels).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="query" type="search" aria-label="기기 검색" placeholder="기기명, 설비번호, 계통 검색"><button class="tool" data-action="reset">초기화</button></div></div>`;
+ const tools=`<div class="bar"><h2 id="resultCount"></h2><div class="flex">${view===1?`<select id="ownerFilter" aria-label="설비 담당자"><option value="">전체 담당자</option>${ownerOptions()}</select>`:''}<select id="typeFilter" aria-label="기기 유형"><option value="">전체 유형</option>${Object.entries(labels).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="query" type="search" aria-label="기기 검색" placeholder="기기명, 설비번호, 계통 검색"><button class="tool" data-action="reset">초기화</button></div></div>`;
  const alerts=`<div class="tabs">${['현재상태','상시감시','분기감시',...(isAdmin()?['조치현황']:[])].map((t,i)=>`<button data-tab="${i}" class="${tab===i?'active':''}">${t}</button>`).join('')}</div>`;
- el('workspace').innerHTML=(view===0?'<div class="stats">'+stats+'</div>':'')+(view===2?alerts:'')+(view===3?tools:'')+`<div class="${view===3?'columns':''}">${view===3?'<aside class="tree" id="pbs"></aside>':''}<div style="min-width:0">${view<2?tools:''}<div id="content"></div></div></div>`;
+ if(view===0){
+  el('workspace').innerHTML=`<div id="dailyBrief"></div><div class="dashboardGrid">
+   <div style="min-width:0"><div class="bar"><h2 id="resultCount"></h2></div>
+    <div class="stats">${stats}
+     <button class="stat s4" id="deviceSearch" aria-controls="query"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>기기 검색</span></button>
+     <input hidden type="search" id="query" aria-label="구독 기기 검색" placeholder="기기명, 설비번호, 계통">
+    </div><div id="content"></div></div>
+   <aside id="dashAnalysis"><button id="analysisToggle" aria-expanded="false" aria-controls="analysisBody">분석 펼치기 ▾</button><div id="analysisBody"></div></aside>
+  </div>`;
+  renderBriefing();
+ }else el('workspace').innerHTML=(view===2?alerts:'')+(view===3?tools:'')+`<div class="${view===3?'columns':''}">${view===3?'<aside class="tree" id="pbs"></aside>':''}<div style="min-width:0">${view<2?tools:''}<div id="content"></div></div></div>`;
  if(view===3)renderTree();
  if(view!==2){
-  el('query').value=query;el('typeFilter').value=typeFilter;
+  el('query').value=query;
+  if(view===0){
+   const button=el('deviceSearch'),input=el('query');
+   const showSearch=open=>{button.hidden=open;input.hidden=!open};
+   showSearch(!!query);
+   button.onclick=()=>{showSearch(true);input.focus()};
+   input.onblur=()=>{if(!input.value)showSearch(false)};
+   input.onkeydown=e=>{
+    if(e.key==='Escape'){
+     e.preventDefault();
+     input.value=query='';
+     showSearch(false);button.focus();renderData();
+    }
+   };
+  }else el('typeFilter').value=typeFilter;
   el('query').oninput=e=>{query=e.target.value;el('main').scrollTop=0;renderData()};
-  el('typeFilter').onchange=e=>{typeFilter=e.target.value;el('main').scrollTop=0;renderData()};
+  if(view===1)el('ownerFilter').onchange=()=>{el('main').scrollTop=0;renderData()};
+  if(view!==0)el('typeFilter').onchange=e=>{typeFilter=e.target.value;el('main').scrollTop=0;renderData()};
  }
  renderData();
 }
@@ -1408,10 +1651,14 @@ function serviceDelta(before,after,equalDays,signal=false){
  }
  return `<span class="serviceDelta ${diff>0?'s2':'s0'}">${text}</span>`;
 }
-function serviceComparison(d,date){
+function serviceDays(date){
  const beforeDays=Math.min(date,cutoff)-(cutoff-729)+1;
  const afterDays=Math.max(0,cutoff-date);
  const available=Math.min(beforeDays,afterDays);
+ return {beforeDays,afterDays,available};
+}
+function serviceComparison(d,date){
+ const {beforeDays,afterDays,available}=serviceDays(date);
  const select=el('comparePeriod');
  select.innerHTML=[['same','동일 기간',1],['30','전후 각 30일',30],['90','전후 각 90일',90],['all','전체 누적',0]]
   .map(([value,name,min])=>`<option value="${value}" ${available<min?'disabled':''}>${name}</option>`).join('');
@@ -1477,7 +1724,8 @@ function serviceSummary(d){
  };
 }
 function myDeviceRow(d,all=false){
- const extra=all?`<td><input type="checkbox" role="switch" aria-label="${d.id} 구독" data-sub="${d.i}" ${subscribed().has(d.i)?'checked':''}></td><td>${d.plant}호기<br><small>${d.unit}</small></td><td>${systems[d.leaf]}<br><small>${d.leaf}</small></td>`:'';
+ const auto=all&&isAssigned(d);
+ const extra=all?`<td><input type="checkbox" role="switch" aria-label="${d.id} 구독" data-sub="${d.i}" ${isSubscribed(d)?'checked':''} ${auto?'disabled title="담당 기기는 자동 구독되며 해제할 수 없습니다."':''}>${auto?'<small class="autoSub">자동</small>':''}</td><td>${d.plant}호기<br><small>${d.unit}</small></td><td>${systems[d.leaf]}<br><small>${d.leaf}</small></td>`:'';
  const counts=all?null:monitoringCounts(d,true);
  const [daily,quarter]=all?totals(d,serviceDate(d)+1,cutoff):[];
  const current=[2,1,0].map(level=>{
@@ -1764,9 +2012,10 @@ window.addEventListener('beforeprint',()=>{
 function renderData(){
  if(view===5)return renderReports();
  if(view===4)return renderAdmin();
- const cols=Math.max(1,Math.min(8,Math.floor((el("workspace").clientWidth+14)/(222))));
+ firstCardSize.disconnect();
+ const cols=Math.max(1,Math.min(8,Math.floor((el("content").clientWidth+14)/222)));
  document.documentElement.style.setProperty('--cols',cols);
- let data=devices.filter(d=>view===3?matches(d,node):subscribed().has(d.i));
+ let data=devices.filter(d=>view===3?matches(d,node):isSubscribed(d));
  const content=el('content');
  content.classList.toggle('mine',view===1||view===3);
  content.classList.toggle('alertList',view===2);
@@ -1780,17 +2029,22 @@ function renderData(){
    el('onlyPending').onchange=e=>{reviewFilter='';onlyPending=e.target.checked;renderData()};
    return;
  }
+ if(view===1){
+  const owner=el('ownerFilter').value;
+  if(owner)data=data.filter(d=>d.owner===owner);
+ }
  data=data.filter(d=>(filter===4||d.state===filter)&&(!typeFilter||d.type===typeFilter)&&[d.name,d.plant,d.id,d.desc].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
    if(view===0)data.sort((a,b)=>[3,1,0,2][a.state]-[3,1,0,2][b.state]);
    el('resultCount').textContent=(view===0?'구독 기기':view===1?'나의 기기':node?node.replace('/',' › '):'전체 기기')+'　'+data.length+'대';
  const rows=data;
- if(!rows.length)content.innerHTML='<div class="panel empty">'+(!subscribed().size&&view!==3?'구독 기기가 없습니다. <button data-view="3">전체 기기에서 구독</button>':'조건에 맞는 기기가 없습니다.')+'</div>';
- else if(view===0)content.innerHTML='<div class="cards">'+rows.map(card).join('')+'</div>';
+ if(!rows.length)content.innerHTML='<div class="panel empty">'+(view!==3&&!devices.some(isSubscribed)?'구독 기기가 없습니다. <button data-view="3">전체 기기에서 구독</button>':'조건에 맞는 기기가 없습니다.')+'</div>';
+ else if(view===0)content.innerHTML=groupedCards(rows,cols);
  else{
    const headers=['템플릿','이름/설비번호','운전상태','연결신호','이상징후(현재)','상시감시<br><small>미조치 / 누적</small>','분기감시<br><small>미조치 / 누적</small>','성능감시','담당자'];
    if(view===3){headers.splice(5,2,'이상징후 누적');headers.unshift('구독','호기','계통')}
    content.innerHTML=table(headers,rows.map(d=>myDeviceRow(d,view===3)));
  }
+ if(view===0&&rows.length)firstCardSize.observe(content.querySelector('.card'));
 }
 function openWindow(id){
  const win=el(id);
@@ -1881,7 +2135,7 @@ function noticeEditor(item){
   if(direct){
    applyNotice(entry);
    Object.assign(entry,{status:'직접 변경',closed:reportTime()});
-   renderData();serviceSummary(d);return;
+   renderData();renderBriefing();serviceSummary(d);return;
   }
   const button=ownerChange?el('ownerNotice'):s?el('modelBody').querySelector(`[data-action="notice"][data-signal="${d.metrics.indexOf(s)}"]`):null;
   if(button)button.textContent=noticeLabel(id);
@@ -1926,7 +2180,7 @@ function reviewNotice(item){
   if(result==='승인')applyNotice(item);
   Object.assign(item,{status:result,comment,closed:reportTime()});
   win.close();
-  if(view===4)renderAdmin();else renderData();
+  if(view===4)renderAdmin();else {renderData();renderBriefing()}
  };
 }
 function renderAdmin(){
@@ -2008,6 +2262,9 @@ function trendActions(d,event){
 function monitoringPanel(d,quarter=false){
  renderActions(d,quarter,quarter?d.quarters:dailyFindings(d,d.reportDate),el(quarter?'quarterPanel':'monitorPanel'),el(quarter?'quarterSummary':'monitorSummary'));
 }
+function canAcknowledge(d){
+ return isAssigned(d);
+}
 function renderActions(d,quarter,events,panel,summary){
  const context={d,events,quarter,summary,date:events[0]?.date??d.reportDate??cutoff};
  actionContexts.set(panel,context);
@@ -2017,13 +2274,15 @@ function renderActions(d,quarter,events,panel,summary){
   const dates=quarter?`<td>${iso(event.start)}<br>~ ${iso(event.end)}</td><td>${quarterReason(event.result)}</td>`:
    `<td>${monitoringTime(event.start).replace(' ','<br>')}</td>
     <td>${event.rise?badge(1,'마감 시 지속'):monitoringTime(event.end).replace(' ','<br>')}</td><td>${dailyReason(event)}</td>`;
+  const readOnly=!event.ack&&!canAcknowledge(d);
   return `<tr data-event="${i}">
    <td class="tag">${event.id}</td><td>${name}</td><td class="tag">${tagLink(d,s,event)}</td>${dates}
+   ${readOnly?`<td>—</td><td class="actionNote"><small>담당자 ${d.owner}만 입력할 수 있습니다.</small></td><td>${badge(1,'미조치')}</td>`:`
    <td><select aria-label="${label} 타입" required>
     <option value="">타입 선택</option><option>단순 조치</option><option>엔지니어링 검토</option>
    </select></td>
    <td class="actionNote"><small class="entryStatus" aria-live="polite">조치내역 미입력</small><textarea aria-label="${label} 사용자 조치" rows="2" maxlength="500" placeholder="조치 내용을 입력하세요" required></textarea></td>
-   <td><button class="tool primary" data-action="ack" aria-label="${label} ACK">ACK</button></td><td>—</td></tr>`;
+   <td><button class="tool primary" data-action="ack" aria-label="${label} ACK">ACK</button></td>`}<td>—</td></tr>`;
  });
  const headers=['이상징후 ID','신호타입','태그명',...(quarter?['분기 구간']:['발생시간','종료시간']),'이상 사유','타입','사용자 조치','ACK','리포트'];
  const empty='이 기간에 확인할 이상징후가 없습니다.';
@@ -2031,7 +2290,7 @@ function renderActions(d,quarter,events,panel,summary){
  panel.querySelectorAll('[data-event]').forEach(row=>{
   const event=events[row.dataset.event];
   if(event.ack)showAcknowledgement(row,event);
-  else{
+  else if(canAcknowledge(d)){
    const note=row.querySelector('textarea');
    note.oninput=()=>{
     note.setCustomValidity('');
@@ -2052,6 +2311,7 @@ function showAcknowledgement(row,event){
 }
 function acknowledge(row){
  const context=actionContexts.get(row.closest('.modelEvents'));
+ if(!canAcknowledge(context.d))return;
  const event=context.events[row.dataset.event];
  if(event.ack)return;
  const type=row.querySelector('select'),note=row.querySelector('textarea');
@@ -2067,6 +2327,7 @@ function acknowledge(row){
   monitoringSummary(current);
  }
  renderTasks();
+ renderBriefing();
  if(view<=1||view===2&&tab!==0){
   const pane=el('content').querySelector('.panel');
   const scroll=pane&&[pane.scrollLeft,pane.scrollTop];
@@ -2418,7 +2679,7 @@ function modelWindow(d,date){
  <small>${d.plant}　${d.desc}　담당자 ${ownerField(d)}　연결 ${d.metrics.length} / ${names.length}개</small></div>${operationButton(d)}</div>
  <div class="flex">
  <button id="relatedReports" data-action="relatedReports" data-i="${d.i}">관련 리포트 ${relatedReports(d).length}건</button>
- ${subscribed().has(d.i)?'': `<button data-action="subscribe" data-i="${d.i}">구독하기</button>`}</div></div>
+ ${isSubscribed(d)?'': `<button data-action="subscribe" data-i="${d.i}">구독하기</button>`}</div></div>
  <div class="flex modelTools"><div role="tablist" aria-label="모델 정보"><button class="plain currentTab" role="tab" data-action="modelTab" id="currentTab" aria-selected="true" aria-controls="currentPanel">현재상태</button>
  <button class="plain" role="tab" data-action="modelTab" id="monitorTab" aria-selected="false" aria-controls="monitorPanel" tabindex="-1">상시감시</button>
  <button class="plain" role="tab" data-action="modelTab" id="quarterTab" aria-selected="false" aria-controls="quarterPanel" tabindex="-1">분기감시</button>
@@ -2434,6 +2695,10 @@ function modelWindow(d,date){
   el('modelOwner').onchange=e=>{
    if(!isAdmin())return;
    d.owner=e.target.value;
+   renderBriefing();
+   reportWin.querySelectorAll(`[data-report-owner="${d.i}"]`).forEach(node=>node.textContent=d.owner);
+   monitoringPanel(d);
+   monitoringPanel(d,true);
    renderData();
    if(el('noticeWin').open&&view===4)el('noticeWin').close();
   };
@@ -2618,7 +2883,8 @@ document.addEventListener('contextmenu',e=>{
  openContext(target,e);
 });
 function toggleSub(i){
- const mine=subscribed();
+ if(isAssigned(devices[i]))return;
+ const mine=manualSubscriptions();
  if(mine.has(i))mine.delete(i);else mine.add(i);
  const control=document.querySelector(`[data-sub="${i}"]`);
  if(view!==3)renderData();
@@ -2651,7 +2917,7 @@ document.addEventListener('click',e=>{
   case 'reset':go(view);break;
   case 'close':target.closest('dialog').close();break;
   case 'model':viewModel(d,a);break;
-  case 'subscribe':if(!subscribed().has(d.i)){toggleSub(d.i);target.remove()}break;
+  case 'subscribe':if(!isSubscribed(d)){toggleSub(d.i);target.remove()}break;
   case 'normalFlag':operationWindow(d,true);break;
   case 'modelTab':selectModelTab(target);break;
   case 'ack':acknowledge(target.closest('[data-event]'));break;
@@ -2691,7 +2957,7 @@ function freshReport(d,e){
  const author=reportUser(),created=reportTime();
  return {d,e,author,created,owner:d.owner,no:'RPT-'+created.slice(0,4)+'-'+String(++reportSerial).padStart(4,'0'),
   title:d.plant+' '+d.name+' '+e.signal.name+' '+(e.result?e.result.flags.join(' · '):e.stage.endsWith('L')?'저하':'상승'),
-  level:'일반',certainty:'미확인',outcome:'지속 감시',links:[],history:[],shared:false};
+  level:'일반',certainty:'미확인',outcome:'지속 감시',links:[],history:[],comments:[],shared:false};
 }
 function reportState(r){
  return !r.shared?'임시저장':r.candidate?'검증 완료 · AI 학습 후보':r.verified?'검증 완료':'공유 완료';
@@ -2755,7 +3021,7 @@ function reportDeviceLink(d,e){
 }
 function reportInfo(r){
  const {d,e}=r;
- return `<div><b>${d.plant} · ${systems[d.leaf]} · ${d.name}</b>　${reportDeviceLink(d,e)}　담당자 ${r.owner}</div>
+ return `<div><b>${d.plant} · ${systems[d.leaf]} · ${d.name}</b>　${reportDeviceLink(d,e)}　현재 담당자 <span data-report-owner="${d.i}">${d.owner}</span>${r.owner!==d.owner?' · 작성 당시 '+r.owner:''}</div>
  <small>${r.no}　${reportKind(e)} · ${e.id}　작성 ${r.author} · ${r.created}　가상 데이터</small>
  <div class="rNote"><b>기존 조치 · ${e.type}</b>　${e.person} · ${e.ackTime}<br>${reportEsc(e.note)}</div>`;
 }
@@ -2770,6 +3036,7 @@ function reportBody(r){
  ${r.links.length?'<h3>관련 자료</h3>'+r.links.map(x=>'<div>'+attachment(x)+'</div>').join(''):''}</article>`;
 }
 function refreshReportLinks(){
+ renderBriefing();
  for(const b of document.querySelectorAll('[data-action="report"][data-id]:not(.totalLink)')){
   const src=reportSources.get(b.dataset.id);
   if(src)b.outerHTML=reportButton(src.d,src.e);
@@ -2787,64 +3054,14 @@ function openReport(id){
  const src=reportSources.get(id);
  if(src?.e.ack&&src.e.note.trim())editReport(freshReport(src.d,src.e));
 }
-function readReport(r,preview=false){
- const canEdit=r.author===reportUser()||isAdmin();
- const history=preview?'':r.history.map(h=>`<details><summary>${h.time} · ${h.user} · ${h.action}</summary>${h.before?reportBody(h.before):''}</details>`).join('');
- reportFrame((preview?'미리보기':reportState(r))+'　'+r.no,reportBody(r)+(preview?'':`<details><summary>변경 이력 ${r.history.length}건</summary>${history}</details>`),
- `<small>${r.verified&&!preview?'검증자 '+r.verified:'가상 데이터 · 현재 실행 화면에서만 공유됩니다.'}</small><div class="flex">
- <button id="rPrint">인쇄 / PDF</button>
- ${preview?'<button id="rReturn">작성으로 돌아가기</button>':`${canEdit?'<button id="rEdit">수정</button>':''}
- ${isAdmin()?`<button id="rVerify">${r.verified?'검증 취소':'검증 완료'}</button>${r.verified?`<button class="primary" id="rCandidate">${r.candidate?'학습 후보 해제':'AI 학습 후보 지정'}</button>`:''}`:''}`}</div>`);
- el('rPrint').onclick=()=>{
-  const copy=document.createElement('div');
-  copy.id='reportPrint';copy.innerHTML=reportBody(r);
-  copy.querySelectorAll('button.ref').forEach(link=>link.replaceWith(link.textContent));
-  document.body.append(copy);
-  try{window.print()}finally{copy.remove()}
- };
- if(preview){el('rReturn').onclick=()=>editReport(r);return}
- if(canEdit)el('rEdit').onclick=()=>editReport(r);
- function review(action){
-  if(!isAdmin()||!r.shared)return;
-  r.history.unshift({action,user:reportUser(),time:reportTime()});
-  refreshReportLinks();readReport(r);
- }
- if(el('rVerify'))el('rVerify').onclick=()=>{
-  r.verified=r.verified?'':reportUser();r.candidate=false;
-  review(r.verified?'검증 완료':'검증 취소');
- };
- if(el('rCandidate'))el('rCandidate').onclick=()=>{
-  r.candidate=!r.candidate;review(r.candidate?'AI 학습 후보 지정':'학습 후보 해제');
- };
-}
-function editReport(original){
- const r={...original,links:[...original.links]};
- const required=['symptom','work'];
- const fields=reportFields.map(([key,label,options])=>{
-  const attr=`name="${key}" maxlength="2000" ${required.includes(key)?'required':''}`;
-  const value=reportEsc(r[key]);
-  const control=Array.isArray(options)?`<select name="${key}">${reportOptions(options)}</select>`:
-   options?`<input ${attr} value="${value}" ${key==='fault'?'list="faultTypes"':'placeholder="쉼표로 구분"'}>`:`<textarea ${attr} rows="3">${value}</textarea>`;
-  return `<label>${label}${required.includes(key)?' *':''}${control}</label>`;
- }).join('');
- const similar=sharedReports().filter(a=>a.d===r.d&&a.e.signal.number===r.e.signal.number&&a.e.id!==r.e.id);
- reportFrame('리포트 작성　'+r.no,`<form id="reportForm">
- <label class="rField">제목 *<input name="title" required maxlength="160" value="${reportEsc(r.title)}"></label>
- <details open><summary>기본 정보와 분석 자료 · 자동 입력</summary>${reportInfo(r)}${reportEvidence(r.d,r.e)}</details>
- ${similar.length?`<small>이 신호의 공유 리포트 ${similar.length}건 · ${similar.map(a=>a.no).join(', ')}</small>`:''}
- <h3>상세 분석</h3><small>* 공유할 때 필요한 항목입니다. 확인되지 않은 원인은 추정 또는 미확인으로 구분해 주세요.</small>
- <datalist id="faultTypes">${reportOptions(['베어링 손상','축정렬 불량','캐비테이션','절연 열화','계측기 이상','냉각 불량'])}</datalist>
- <div class="rGrid">${fields}</div></form>
- <details><summary id="attachTitle">관련 자료 추가</summary>
+function attachmentPicker(r){
+ return ` <details><summary id="attachTitle">관련 자료 추가</summary>
  <div class="flex"><select id="attachDevice" aria-label="관련 기기">${devices.map(d=>`<option value="${d.i}">${d.id} · ${d.name}</option>`).join('')}</select>
  <select id="attachKind" aria-label="자료 종류">${reportOptions(['관련 기기','관련 신호 · 오늘','상시 이상징후','분기 이상징후'])}</select>
  <input type="date" id="attachDate" aria-label="이상징후 기준일" min="${iso(cutoff-729)}" max="${iso(cutoff)}" value="${iso(r.e.date??r.e.end)}">
- <select id="attachItem" aria-label="관련 자료"></select><button id="attachAdd">＋ 추가</button></div></details><div id="attachList"></div>`,
- `<small>${r.shared?'수정 시 검증과 학습 후보 지정이 해제됩니다.':'임시저장은 나만 볼 수 있습니다. 새로고침하면 초기화됩니다.'}</small>
- <div class="flex"><button data-action="close">취소</button>${r.shared?'':'<button id="rDraft">임시저장</button>'}<button id="rPreview">미리보기</button><button class="primary" id="rShare">${r.shared?'수정 공유':'리포트 공유'}</button></div>`);
- const form=el('reportForm');
- for(const [key,,opts] of reportFields)if(Array.isArray(opts))form.elements[key].value=r[key];
- form.onsubmit=e=>e.preventDefault();
+ <select id="attachItem" aria-label="관련 자료"></select><button id="attachAdd">＋ 추가</button></div></details><div id="attachList"></div>`;
+}
+function bindAttachments(r){
  const device=el('attachDevice'),kind=el('attachKind'),date=el('attachDate'),item=el('attachItem');
  device.value=r.d.i;
  let choices=[];
@@ -2868,15 +3085,108 @@ function editReport(original){
   drawLinks();
  };
  drawLinks();
+}
+function canEditReport(r){
+ return r.author===reportUser()||r.shared&&(isAdmin()||r.d.owner===reportUser());
+}
+function technicalOpinions(r){
+ return `<details class="rOpinions"><summary>기술 의견 ${r.comments.length}건</summary>
+ ${r.comments.map(c=>`<div class="opinion"><b>${c.author}</b>　<small>${c.time}</small>
+ <div class="rValue">${reportEsc(c.text)}</div>
+ ${c.links.length?`<details><summary>관련 자료 ${c.links.length}건</summary>${c.links.map(x=>'<div>'+attachment(x)+'</div>').join('')}</details>`:''}</div>`).join('')}
+ </details>`;
+}
+function showOpinionForm(r){
+ const area=el('opinionArea');
+ const draft={d:r.d,e:r.e,links:[]};
+ area.innerHTML=technicalOpinions(r);
+ const section=area.firstElementChild;
+ section.insertAdjacentHTML('beforeend',`
+ <label class="rField">의견 입력<textarea id="opinionText" rows="3" maxlength="2000" placeholder="유사 사례나 추가 점검 의견을 남겨 주세요." required></textarea></label>
+ ${attachmentPicker(r)}
+ <div class="spread"><small>모든 사용자에게 공유되며 본문과 별도로 기록됩니다.</small><button class="primary" id="addOpinion">의견 등록</button></div>`);
+ bindAttachments(draft);
+ const input=el('opinionText');
+ input.oninput=()=>input.setCustomValidity('');
+ el('addOpinion').onclick=()=>{
+  if(!r.shared||reports.get(r.e.id)!==r)return;
+  const text=input.value.trim();
+  input.setCustomValidity(text?'':'의견을 입력해 주세요.');
+  if(!input.reportValidity())return;
+  r.comments.push({author:reportUser(),time:reportTime(),text,links:draft.links});
+  renderBriefing();
+  showOpinionForm(r);
+  area.firstElementChild.open=true;
+  area.querySelectorAll('.opinion')[r.comments.length-1].scrollIntoView({block:'nearest'});
+ };
+}
+function readReport(r,preview=false){
+ const canEdit=canEditReport(r);
+ const history=preview?'':r.history.map(h=>`<details><summary>${h.time} · ${h.user} · ${h.action}</summary>${h.before?reportBody(h.before):''}</details>`).join('');
+ reportFrame((preview?'미리보기':reportState(r))+'　'+r.no,reportBody(r)+(preview?'':`<div id="opinionArea"></div><details><summary>변경 이력 ${r.history.length}건</summary>${history}</details>`),
+ `<small>${r.verified&&!preview?'검증자 '+r.verified:'가상 데이터 · 현재 실행 화면에서만 공유됩니다.'}</small><div class="flex">
+ <button id="rPrint">인쇄 / PDF</button>
+ ${preview?'<button id="rReturn">작성으로 돌아가기</button>':`${canEdit?'<button id="rEdit">수정</button>':''}
+ ${isAdmin()?`<button id="rVerify">${r.verified?'검증 취소':'검증 완료'}</button>${r.verified?`<button class="primary" id="rCandidate">${r.candidate?'학습 후보 해제':'AI 학습 후보 지정'}</button>`:''}`:''}`}</div>`);
+ el('rPrint').onclick=()=>{
+  const copy=document.createElement('div');
+  copy.id='reportPrint';copy.innerHTML=reportBody(r);
+  copy.querySelectorAll('button.ref').forEach(link=>link.replaceWith(link.textContent));
+  document.body.append(copy);
+  try{window.print()}finally{copy.remove()}
+ };
+ if(preview){el('rReturn').onclick=()=>editReport(r);return}
+ showOpinionForm(r);
+ if(canEdit)el('rEdit').onclick=()=>editReport(r);
+ function review(action){
+  if(!isAdmin()||!r.shared)return;
+  r.history.unshift({action,user:reportUser(),time:reportTime()});
+  refreshReportLinks();readReport(r);
+ }
+ if(el('rVerify'))el('rVerify').onclick=()=>{
+  r.verified=r.verified?'':reportUser();r.candidate=false;
+  review(r.verified?'검증 완료':'검증 취소');
+ };
+ if(el('rCandidate'))el('rCandidate').onclick=()=>{
+  r.candidate=!r.candidate;review(r.candidate?'AI 학습 후보 지정':'학습 후보 해제');
+ };
+}
+function editReport(original){
+ if(!canEditReport(original))return;
+ const r={...original,links:[...original.links]};
+ const required=['symptom','work'];
+ const fields=reportFields.map(([key,label,options])=>{
+  const attr=`name="${key}" maxlength="2000" ${required.includes(key)?'required':''}`;
+  const value=reportEsc(r[key]);
+  const control=Array.isArray(options)?`<select name="${key}">${reportOptions(options)}</select>`:
+   options?`<input ${attr} value="${value}" ${key==='fault'?'list="faultTypes"':'placeholder="쉼표로 구분"'}>`:`<textarea ${attr} rows="3">${value}</textarea>`;
+  return `<label>${label}${required.includes(key)?' *':''}${control}</label>`;
+ }).join('');
+ const similar=sharedReports().filter(a=>a.d===r.d&&a.e.signal.number===r.e.signal.number&&a.e.id!==r.e.id);
+ reportFrame('리포트 작성　'+r.no,`<form id="reportForm">
+ <label class="rField">제목 *<input name="title" required maxlength="160" value="${reportEsc(r.title)}"></label>
+ <details open><summary>기본 정보와 분석 자료 · 자동 입력</summary>${reportInfo(r)}${reportEvidence(r.d,r.e)}</details>
+ ${similar.length?`<small>이 신호의 공유 리포트 ${similar.length}건 · ${similar.map(a=>a.no).join(', ')}</small>`:''}
+ ${r.shared&&r.comments.length?technicalOpinions(r):''}
+ <h3>상세 분석</h3><small>* 공유할 때 필요한 항목입니다. 확인되지 않은 원인은 추정 또는 미확인으로 구분해 주세요.</small>
+ <datalist id="faultTypes">${reportOptions(['베어링 손상','축정렬 불량','캐비테이션','절연 열화','계측기 이상','냉각 불량'])}</datalist>
+ <div class="rGrid">${fields}</div></form>
+ ${attachmentPicker(r)}`,
+ `<small>${r.shared?'수정 시 검증과 학습 후보 지정이 해제됩니다.':'임시저장은 나만 볼 수 있습니다. 새로고침하면 초기화됩니다.'}</small>
+ <div class="flex"><button data-action="close">취소</button>${r.shared?'':'<button id="rDraft">임시저장</button>'}<button id="rPreview">미리보기</button><button class="primary" id="rShare">${r.shared?'수정 공유':'리포트 공유'}</button></div>`);
+ const form=el('reportForm');
+ for(const [key,,opts] of reportFields)if(Array.isArray(opts))form.elements[key].value=r[key];
+ form.onsubmit=e=>e.preventDefault();
+ bindAttachments(r);
  function collect(){
   for(const [k,v] of new FormData(form))r[k]=v.trim();
   if(!r.title)r.title=original.title;
  }
  function save(shared){
   const old=reports.get(r.e.id);
-  if(old&&old.author!==reportUser()&&!(old.shared&&isAdmin()))return;
+  if(!canEditReport(old||r)||old&&old.no!==r.no)return;
   collect();
-  const before=old?.shared?{...old,history:[]}:null;
+  const before=old?.shared?{...old,history:[],comments:[]}:null;
   const action=before?'수정 공유 · 이전 내용':shared?'최초 공유':'임시저장';
   r.history=[{action,user:reportUser(),time:reportTime(),before},...r.history];
   Object.assign(r,{shared,verified:'',candidate:false});
